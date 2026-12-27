@@ -52,6 +52,25 @@ public final class ScalarDensitySelectKernels implements DensitySelectKernels, S
         }
     }
 
+    public static boolean isInRange(float value, float minInclusive, float maxExclusive) {
+        return value >= minInclusive && value < maxExclusive;
+    }
+
+    @Override
+    public int firstRangeChange(float[] input, int length, float minInclusive, float maxExclusive) {
+        Objects.requireNonNull(input, "input");
+        Objects.checkFromIndexSize(0, length, input.length);
+        if (length == 0) {
+            return 0;
+        }
+        boolean first = isInRange(input[0], minInclusive, maxExclusive);
+        int i = 1;
+        while (i < length && isInRange(input[i], minInclusive, maxExclusive) == first) {
+            i++;
+        }
+        return i;
+    }
+
     @Override
     public void rangeChoice(float[] values, float[] input, float[] whenOutOfRange, int length, float minInclusive, float maxExclusive) {
         Objects.requireNonNull(values, "values");

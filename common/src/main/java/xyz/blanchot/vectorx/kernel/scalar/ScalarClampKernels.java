@@ -13,7 +13,7 @@ public final class ScalarClampKernels implements ClampKernels, SelfDescribing {
     }
 
     public static float transform(float value, float min, float max) {
-        return value < min ? min : Math.min(value, max);
+        return Math.clamp(value, min, max);
     }
 
     @Override

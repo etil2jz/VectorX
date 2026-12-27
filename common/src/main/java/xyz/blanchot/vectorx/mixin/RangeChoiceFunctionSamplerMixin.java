@@ -49,9 +49,26 @@ public abstract class RangeChoiceFunctionSamplerMixin {
         if (kernels == null) {
             return;
         }
-        this.whenInRange.sampleVolume(context, outputBuffer, volume);
         try (ScopedDensityBuffer inputBuffer = context.acquireBuffer(volume)) {
             this.input.sampleVolume(context, inputBuffer, volume);
+
+            // Like vanilla, only evaluate the branch that is used when the whole volume is on the same side of the range.
+            boolean singleBranch;
+            try {
+                singleBranch = kernels.firstRangeChange(vectorx$values(inputBuffer), inputBuffer.size(), this.minInclusive, this.maxExclusive) == inputBuffer.size();
+            } catch (Throwable t) {
+                VectorX.SELECT.disable(t);
+                return;
+            }
+            if (singleBranch) {
+                float first = inputBuffer.get(0);
+                DensitySampler branch = first >= this.minInclusive && first < this.maxExclusive ? this.whenInRange : this.whenOutOfRange;
+                branch.sampleVolume(context, outputBuffer, volume);
+                ci.cancel();
+                return;
+            }
+
+            this.whenInRange.sampleVolume(context, outputBuffer, volume);
             try (ScopedDensityBuffer outOfRangeBuffer = context.acquireBuffer(volume)) {
                 this.whenOutOfRange.sampleVolume(context, outOfRangeBuffer, volume);
                 try {

@@ -65,6 +65,31 @@ public final class SimdDensitySelectKernels implements DensitySelectKernels, Sel
     }
 
     @Override
+    public int firstRangeChange(float[] input, int length, float minInclusive, float maxExclusive) {
+        Objects.requireNonNull(input, "input");
+        Objects.checkFromIndexSize(0, length, input.length);
+        if (length == 0) {
+            return 0;
+        }
+        boolean first = ScalarDensitySelectKernels.isInRange(input[0], minInclusive, maxExclusive);
+
+        int bound = SPECIES.loopBound(length);
+        int i = 0;
+        for (; i < bound; i += SPECIES.length()) {
+            FloatVector in = FloatVector.fromArray(SPECIES, input, i);
+            VectorMask<Float> inside = in.compare(VectorOperators.GE, minInclusive).and(in.compare(VectorOperators.LT, maxExclusive));
+            VectorMask<Float> changed = first ? inside.not() : inside;
+            if (changed.anyTrue()) {
+                return i + changed.firstTrue();
+            }
+        }
+        while (i < length && ScalarDensitySelectKernels.isInRange(input[i], minInclusive, maxExclusive) == first) {
+            i++;
+        }
+        return i;
+    }
+
+    @Override
     public void rangeChoice(float[] values, float[] input, float[] whenOutOfRange, int length, float minInclusive, float maxExclusive) {
         Objects.requireNonNull(values, "values");
         Objects.requireNonNull(input, "input");

@@ -2,6 +2,7 @@ package xyz.blanchot.vectorx.selftest;
 
 import xyz.blanchot.vectorx.kernel.DensitySelectKernels;
 
+import java.util.Arrays;
 import java.util.Random;
 
 public final class DensitySelectSelfTest {
@@ -22,6 +23,7 @@ public final class DensitySelectSelfTest {
             for (float[] range : RANGES) {
                 checkRangeChoiceConst(range[0], range[1], scalar, vector);
                 checkRangeChoice(range[0], range[1], scalar, vector);
+                checkFirstRangeChange(range[0], range[1], scalar, vector);
             }
             return Result.ok();
         } catch (SelfTestFailure e) {
@@ -104,6 +106,24 @@ public final class DensitySelectSelfTest {
             scalar.rangeChoice(scalarOut, input, outOfRange, size, min, max);
             vector.rangeChoice(vectorOut, input, outOfRange, size, min, max);
             compare("rangeChoice [" + min + ", " + max + ")", size, scalarOut, vectorOut);
+        }
+    }
+
+    private static void checkFirstRangeChange(float min, float max, DensitySelectKernels scalar, DensitySelectKernels vector) {
+        for (int size : SIZES) {
+            for (float base : new float[]{min, max, Float.NaN}) {
+                // One value on the other side at every position, the last round leaving them all on the same side.
+                for (int change = 0; change <= size; change++) {
+                    float[] input = new float[size + 5];
+                    Arrays.fill(input, base);
+                    input[change] = base == min ? max : min;
+                    int expected = scalar.firstRangeChange(input, size, min, max);
+                    int actual = vector.firstRangeChange(input, size, min, max);
+                    if (expected != actual) {
+                        throw new SelfTestFailure("firstRangeChange [" + min + ", " + max + ") size=" + size + " change=" + change + ": scalar=" + expected + " vector=" + actual);
+                    }
+                }
+            }
         }
     }
 

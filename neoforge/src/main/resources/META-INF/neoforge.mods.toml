@@ -18,14 +18,14 @@ config = "vectorx.mixins.json"
 [[dependencies.vectorx]]
 modId = "neoforge"
 type = "required"
-versionRange = "[26.3.0.76,)"
+versionRange = "[26.4.1.7-beta,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.vectorx]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.3,26.4)"
+versionRange = "[26.4.1,26.5)"
 ordering = "NONE"
 side = "BOTH"
 

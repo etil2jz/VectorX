@@ -26,8 +26,8 @@
     "vectorx.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.19.5",
-    "minecraft": "~26.3",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4.1",
     "java": ">=25",
     "fzzy_config": ">=0.7.7",
     "fabric-language-kotlin": ">=1.13.13"

@@ -11,6 +11,7 @@ import xyz.blanchot.vectorx.kernel.scalar.ScalarDensitySelectKernels;
 import xyz.blanchot.vectorx.kernel.simd.SimdDensitySelectKernels;
 
 import java.lang.reflect.Constructor;
+import java.util.Arrays;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -159,6 +160,25 @@ class DensitySelectDifferentialTest {
             assertArrayEquals(expected, scalarOut, () -> "scalar mismatch, range [" + min + ", " + max + ")");
             assertArrayEquals(expected, vectorOut, () -> "vector mismatch, range [" + min + ", " + max + ")");
         }
+    }
+
+    @Test
+    void firstRangeChangeFindsTheFirstValueOnTheOtherSide() {
+        for (int size : new int[]{1, 2, 7, 8, 15, 16, 17, 33, 64, 97}) {
+            for (float[] sides : new float[][]{{0.5F, 0.8F}, {0.8F, 0.5F}, {Float.NaN, 0.2F}, {0.2F, Float.NaN}}) {
+                // The value past the end must be ignored.
+                for (int change = 1; change <= size; change++) {
+                    float[] input = new float[size + 1];
+                    Arrays.fill(input, sides[0]);
+                    input[change] = sides[1];
+                    int expected = change;
+                    assertEquals(expected, SCALAR.firstRangeChange(input, size, 0.2F, 0.8F), "scalar, size=" + size);
+                    assertEquals(expected, VECTOR.firstRangeChange(input, size, 0.2F, 0.8F), "vector, size=" + size);
+                }
+            }
+        }
+        assertEquals(0, SCALAR.firstRangeChange(new float[0], 0, 0.2F, 0.8F));
+        assertEquals(0, VECTOR.firstRangeChange(new float[0], 0, 0.2F, 0.8F));
     }
 
     @Test

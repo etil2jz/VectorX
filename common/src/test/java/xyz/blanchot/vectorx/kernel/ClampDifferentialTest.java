@@ -23,7 +23,7 @@ class ClampDifferentialTest {
 
     private static final ClampKernels SCALAR = ScalarClampKernels.INSTANCE;
     private static final ClampKernels VECTOR = SimdClampKernels.INSTANCE;
-    private static final float[][] BOUNDS = {{-1.0F, 1.0F}, {-100.0F, 80.0F}, {0.0F, 1.0F}, {-5.5F, 5.5F}};
+    private static final float[][] BOUNDS = {{-1.0F, 1.0F}, {-100.0F, 80.0F}, {0.0F, 1.0F}, {-1.0F, 0.0F}, {-0.0F, 1.0F}, {-1.0F, -0.0F}, {0.5F, 0.5F}, {-5.5F, 5.5F}};
     private static final float TAIL_CANARY = 1234.5F;
 
     private static float[] interestingValues(long seed, int extra) {
