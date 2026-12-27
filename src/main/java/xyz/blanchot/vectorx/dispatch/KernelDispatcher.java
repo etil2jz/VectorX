@@ -8,5 +8,8 @@ public interface KernelDispatcher {
 
     String disableReason();
 
+    /**
+     * The resolved backend, or {@code null} when the kernel is configured {@code off} and its hook must not run at all.
+     */
     Object backend();
 }

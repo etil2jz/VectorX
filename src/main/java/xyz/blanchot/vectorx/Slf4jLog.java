@@ -21,4 +21,9 @@ final class Slf4jLog implements VectorXLog {
     public void warn(String message) {
         logger.warn(message);
     }
+
+    @Override
+    public void error(String message, Throwable cause) {
+        logger.error(message, cause);
+    }
 }

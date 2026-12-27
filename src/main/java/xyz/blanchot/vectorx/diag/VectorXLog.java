@@ -11,6 +11,10 @@ public interface VectorXLog {
             @Override
             public void warn(String message) {
             }
+
+            @Override
+            public void error(String message, Throwable cause) {
+            }
         };
     }
 
@@ -25,10 +29,18 @@ public interface VectorXLog {
             public void warn(String message) {
                 System.out.println("[VectorX] [WARN] " + message);
             }
+
+            @Override
+            public void error(String message, Throwable cause) {
+                System.out.println("[VectorX] [ERROR] " + message);
+                cause.printStackTrace(System.out);
+            }
         };
     }
 
     void info(String message);
 
     void warn(String message);
+
+    void error(String message, Throwable cause);
 }

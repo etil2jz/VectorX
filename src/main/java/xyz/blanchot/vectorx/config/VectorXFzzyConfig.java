@@ -22,10 +22,10 @@ import java.util.Map;
 
 public class VectorXFzzyConfig extends Config {
 
-    @Comment("Force every kernel to the scalar backend, regardless of the settings below. Overridden at runtime by the vectorized.forceScalar system property.")
+    @Comment("Force every kernel to the scalar backend, regardless of the settings below (except off). Overridden at runtime by the vectorized.forceScalar system property.")
     @RequiresAction(action = Action.RESTART)
     public ValidatedBoolean backendForcedScalar = new ValidatedBoolean(false);
-    @Comment("Backend for DensityFunctions.Mapped. auto = vector if it loads and passes its self-test, scalar fallback otherwise; scalar = force scalar; off = disable the hook.")
+    @Comment("Backend for DensityFunctions.Mapped. auto = vector if it loads and passes its self-test, scalar fallback otherwise; scalar = force scalar; off = disable the hook and run vanilla code.")
     @RequiresAction(action = Action.RESTART)
     public ValidatedEnum<KernelMode> densityFunctionMap = new ValidatedEnum<>(KernelMode.AUTO, ValidatedEnum.WidgetType.POPUP);
     @Comment("Backend for DensityFunctions.Clamp. Same auto/scalar/off semantics as densityFunctionMap.")

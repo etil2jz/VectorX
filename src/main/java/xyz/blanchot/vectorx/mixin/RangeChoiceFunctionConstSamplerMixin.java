@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import xyz.blanchot.vectorx.VectorX;
+import xyz.blanchot.vectorx.kernel.DensitySelectKernels;
 
 @Mixin(targets = "net.minecraft.world.level.levelgen.densityfunction.op.RangeChoiceFunction$ConstSampler")
 public abstract class RangeChoiceFunctionConstSamplerMixin {
@@ -37,11 +38,17 @@ public abstract class RangeChoiceFunctionConstSamplerMixin {
 
     @Inject(method = "sampleVolume", at = @At("HEAD"), cancellable = true)
     private void vectorx$sampleVolume(SamplerContext context, DensityBuffer outputBuffer, DensityVolume volume, CallbackInfo ci) {
-        try {
-            this.input.sampleVolume(context, outputBuffer, volume);
-            VectorX.select().rangeChoiceConst(((DensityBufferAccessor) outputBuffer).vectorx$values(), outputBuffer.size(), this.minInclusive, this.maxExclusive, this.whenInRange, this.whenOutOfRange);
-            ci.cancel();
-        } catch (Throwable _) {
+        DensitySelectKernels kernels = VectorX.SELECT.active();
+        if (kernels == null) {
+            return;
         }
+        this.input.sampleVolume(context, outputBuffer, volume);
+        try {
+            kernels.rangeChoiceConst(((DensityBufferAccessor) outputBuffer).vectorx$values(), outputBuffer.size(), this.minInclusive, this.maxExclusive, this.whenInRange, this.whenOutOfRange);
+        } catch (Throwable t) {
+            VectorX.SELECT.disable(t);
+            return;
+        }
+        ci.cancel();
     }
 }

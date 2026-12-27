@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import xyz.blanchot.vectorx.VectorX;
+import xyz.blanchot.vectorx.kernel.DensitySelectKernels;
 
 @Mixin(targets = "net.minecraft.world.level.levelgen.densityfunction.op.RangeChoiceFunction$Sampler")
 public abstract class RangeChoiceFunctionSamplerMixin {
@@ -44,17 +45,23 @@ public abstract class RangeChoiceFunctionSamplerMixin {
 
     @Inject(method = "sampleVolume", at = @At("HEAD"), cancellable = true)
     private void vectorx$sampleVolume(SamplerContext context, DensityBuffer outputBuffer, DensityVolume volume, CallbackInfo ci) {
-        try {
-            this.whenInRange.sampleVolume(context, outputBuffer, volume);
-            try (ScopedDensityBuffer inputBuffer = context.acquireBuffer(volume)) {
-                this.input.sampleVolume(context, inputBuffer, volume);
-                try (ScopedDensityBuffer outOfRangeBuffer = context.acquireBuffer(volume)) {
-                    this.whenOutOfRange.sampleVolume(context, outOfRangeBuffer, volume);
-                    VectorX.select().rangeChoice(vectorx$values(outputBuffer), vectorx$values(inputBuffer), vectorx$values(outOfRangeBuffer), outputBuffer.size(), this.minInclusive, this.maxExclusive);
+        DensitySelectKernels kernels = VectorX.SELECT.active();
+        if (kernels == null) {
+            return;
+        }
+        this.whenInRange.sampleVolume(context, outputBuffer, volume);
+        try (ScopedDensityBuffer inputBuffer = context.acquireBuffer(volume)) {
+            this.input.sampleVolume(context, inputBuffer, volume);
+            try (ScopedDensityBuffer outOfRangeBuffer = context.acquireBuffer(volume)) {
+                this.whenOutOfRange.sampleVolume(context, outOfRangeBuffer, volume);
+                try {
+                    kernels.rangeChoice(vectorx$values(outputBuffer), vectorx$values(inputBuffer), vectorx$values(outOfRangeBuffer), outputBuffer.size(), this.minInclusive, this.maxExclusive);
+                } catch (Throwable t) {
+                    VectorX.SELECT.disable(t);
+                    return;
                 }
             }
-            ci.cancel();
-        } catch (Throwable _) {
         }
+        ci.cancel();
     }
 }

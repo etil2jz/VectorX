@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import xyz.blanchot.vectorx.VectorX;
+import xyz.blanchot.vectorx.kernel.PackedBitsKernels;
 
 @Mixin(PalettedContainer.class)
 public abstract class PalettedContainerMixin {
@@ -18,13 +19,18 @@ public abstract class PalettedContainerMixin {
 
     @Unique
     private static SimpleBitStorage vectorx$vectorizedConstruct(int bits, int size, int[] values) {
+        PackedBitsKernels kernels = VectorX.PACKED_BITS.active();
+        if (kernels == null) {
+            return new SimpleBitStorage(bits, size, values);
+        }
         try {
             int valuesPerLong = 64 / bits;
             int requiredLongs = (size + valuesPerLong - 1) / valuesPerLong;
             long[] packed = new long[requiredLongs];
-            VectorX.packedBits().pack(values, bits, size, packed);
+            kernels.pack(values, bits, size, packed);
             return new SimpleBitStorage(bits, size, packed);
         } catch (Throwable t) {
+            VectorX.PACKED_BITS.disable(t);
             return new SimpleBitStorage(bits, size, values);
         }
     }

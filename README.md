@@ -19,9 +19,10 @@ VectorX rewrites a small, carefully chosen set of Minecraft's hottest array loop
 [Java Vector API](https://openjdk.org/jeps/508) (`jdk.incubator.vector`), so that a single CPU instruction processes 4,
 8 or 16 values at once instead of one — SSE, AVX2, AVX-512, or NEON, whichever your CPU and JDK actually provide.
 
-Unlike most SIMD experiments, **every vectorized kernel here ships with a scalar twin**, and the mod will silently and
-permanently fall back to that twin the moment anything is off: no Vector API module, an unexpected CPU, a failed startup
-correctness check, a conflicting mod, or an exception at runtime. **Vanilla behaviour is the floor, never the risk.**
+Unlike most SIMD experiments, **every vectorized kernel here ships with a scalar twin**, and the mod will permanently fall back to
+that twin the moment anything is off at startup: no Vector API module, an unexpected CPU, or a failed correctness check.
+If a kernel throws at runtime, its hook is switched off and Mojang's own code takes over. **Vanilla behaviour is the
+floor, never the risk.**
 
 > VectorX is a **world generation and chunk I/O** optimization. It reduces CPU time on the server
 > thread (and on singleplayer's integrated server); it is not an FPS/renderer mod, and it does not
@@ -55,9 +56,9 @@ This is the part that matters more than the speedup.
 1. **Startup differential self-test.** Before a vector backend is trusted, it is run side by side with its scalar twin
    over generated inputs (including edge cases and non-multiple-of-lane-width lengths). A single mismatch demotes that
    kernel to scalar for the rest of the session.
-2. **Per-call fail-open.** Every Mixin wraps its dispatch in `try`/`catch (Throwable)`. On any failure it falls through
-   to the exact vanilla code path — Mojang's own method body, or a per-element loop calling Mojang's own
-   `transform(double)`.
+2. **Runtime fail-open.** Every Mixin wraps its kernel call in `try`/`catch (Throwable)`. On the first failure it logs the
+   error once, disables that kernel's hook for the rest of the session, and runs Mojang's own code instead. Exceptions
+   thrown by Minecraft or another mod are not swallowed: they propagate exactly as they would in vanilla.
 3. **No hard Mixin requirements.** `vectorx.mixins.json` uses `"required": false` and
    `defaultRequire: 0`, so a Minecraft update or a conflicting mod that moves the targeted code makes VectorX inert, not
    crash-prone.
@@ -70,11 +71,12 @@ This is the part that matters more than the speedup.
 Resolution order per kernel, evaluated once at startup (first match wins):
 
 ```
+config mode = off            →  hook disabled, vanilla code runs
 vectorized.forceScalar=true  →  scalar
 config backendForcedScalar   →  scalar
 jdk.incubator.vector absent  →  scalar
 SIMD class fails to link     →  scalar
-config mode = scalar / off   →  scalar
+config mode = scalar         →  scalar
 self-test fails              →  scalar
 otherwise                    →  vector
 ```
@@ -118,7 +120,7 @@ the settings screen in-game via
 
 | Option                 | Default | Effect                                                                                                                                |
 |------------------------|---------|---------------------------------------------------------------------------------------------------------------------------------------|
-| `backendForcedScalar`  | `false` | Forces every kernel to scalar, regardless of the settings below.                                                                      |
+| `backendForcedScalar`  | `false` | Forces every kernel to scalar, regardless of the settings below, except those set to `off`.                                           |
 | `densityFunctionMap`   | `auto`  | `auto` = vector if it loads and passes its self-test, scalar otherwise · `scalar` = force scalar · `off` = disable the hook entirely. |
 | `densityFunctionClamp` | `auto`  | Same `auto` / `scalar` / `off` semantics.                                                                                             |
 | `densityFunctionMinMax` | `auto`  | Same `auto` / `scalar` / `off` semantics.                                                                                             |
@@ -140,8 +142,8 @@ data.
 -Dvectorized.forceScalar=true
 ```
 
-Overrides everything and pins all kernels to scalar. Useful for A/B testing, or as a zero-config kill switch when you
-can't reach the config file (e.g. on a hosted server panel).
+Overrides everything except `off` and pins all kernels to scalar. Useful for A/B testing, or as a zero-config kill switch
+when you can't reach the config file (e.g. on a hosted server panel).
 
 ## Compatibility
 

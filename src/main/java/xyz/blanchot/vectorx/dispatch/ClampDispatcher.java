@@ -27,6 +27,14 @@ public final class ClampDispatcher implements KernelDispatcher {
         Objects.requireNonNull(config, "config");
         Objects.requireNonNull(log, "log");
 
+        if (config.modeFor(CONFIG_KEY) == KernelMode.OFF) {
+            this.backend = null;
+            this.vector = false;
+            this.disableReason = "config " + CONFIG_KEY + "=\"" + KernelMode.OFF.configValue() + "\"";
+            log.info(CONFIG_KEY + " hook disabled (" + disableReason + ")");
+            return;
+        }
+
         String reason = globalDisableReason(config);
         if (reason == null) {
             ClampKernels candidate = tryLoadVectorBackend(loader, log);
@@ -34,7 +42,7 @@ public final class ClampDispatcher implements KernelDispatcher {
                 reason = "failed to load " + SIMD_CLASS_NAME;
             } else {
                 KernelMode mode = config.modeFor(CONFIG_KEY);
-                if (mode == KernelMode.SCALAR || mode == KernelMode.OFF) {
+                if (mode == KernelMode.SCALAR) {
                     reason = "config " + CONFIG_KEY + "=\"" + mode.configValue() + "\"";
                 } else if (config.selfTestEnabled()) {
                     ClampSelfTest.Result result = ClampSelfTest.run(ScalarClampKernels.INSTANCE, candidate);

@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import xyz.blanchot.vectorx.VectorX;
+import xyz.blanchot.vectorx.kernel.ClampKernels;
 
 @Mixin(targets = "net.minecraft.world.level.levelgen.densityfunction.op.ClampFunction$Sampler")
 public abstract class ClampFunctionSamplerMixin {
@@ -29,12 +30,17 @@ public abstract class ClampFunctionSamplerMixin {
 
     @Inject(method = "sampleVolume", at = @At("HEAD"), cancellable = true)
     private void vectorx$sampleVolume(SamplerContext context, DensityBuffer outputBuffer, DensityVolume volume, CallbackInfo ci) {
-        try {
-            this.input.sampleVolume(context, outputBuffer, volume);
-            float[] values = ((DensityBufferAccessor) outputBuffer).vectorx$values();
-            VectorX.clamp().clampInPlace(values, outputBuffer.size(), this.min, this.max);
-            ci.cancel();
-        } catch (Throwable _) {
+        ClampKernels kernels = VectorX.CLAMP.active();
+        if (kernels == null) {
+            return;
         }
+        this.input.sampleVolume(context, outputBuffer, volume);
+        try {
+            kernels.clampInPlace(((DensityBufferAccessor) outputBuffer).vectorx$values(), outputBuffer.size(), this.min, this.max);
+        } catch (Throwable t) {
+            VectorX.CLAMP.disable(t);
+            return;
+        }
+        ci.cancel();
     }
 }

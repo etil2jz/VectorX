@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import xyz.blanchot.vectorx.VectorX;
+import xyz.blanchot.vectorx.kernel.DensityMapKernels;
 import xyz.blanchot.vectorx.kernel.DensityMapOp;
 
 @Mixin(targets = {
@@ -25,19 +26,30 @@ public abstract class UnaryFunctionSamplerMixin {
 
     @Inject(method = "sampleVolume", at = @At("HEAD"), cancellable = true)
     private void vectorx$sampleVolume(SamplerContext context, DensityBuffer outputBuffer, DensityVolume volume, CallbackInfo ci) {
-        try {
-            Object self = this;
-            if (self instanceof UnaryFunction.SqueezeSampler squeeze) {
-                squeeze.input().sampleVolume(context, outputBuffer, volume);
-                VectorX.densityMap().apply(vectorx$values(outputBuffer), outputBuffer.size(), DensityMapOp.SQUEEZE);
-            } else if (self instanceof UnaryFunction.LeakyReLUSampler leakyReLU) {
-                leakyReLU.input().sampleVolume(context, outputBuffer, volume);
-                VectorX.densityMap().leakyReLU(vectorx$values(outputBuffer), outputBuffer.size(), leakyReLU.negativeFactor());
-            } else {
+        DensityMapKernels kernels = VectorX.DENSITY_MAP.active();
+        if (kernels == null) {
+            return;
+        }
+        Object self = this;
+        if (self instanceof UnaryFunction.SqueezeSampler squeeze) {
+            squeeze.input().sampleVolume(context, outputBuffer, volume);
+            try {
+                kernels.apply(vectorx$values(outputBuffer), outputBuffer.size(), DensityMapOp.SQUEEZE);
+            } catch (Throwable t) {
+                VectorX.DENSITY_MAP.disable(t);
                 return;
             }
-            ci.cancel();
-        } catch (Throwable _) {
+        } else if (self instanceof UnaryFunction.LeakyReLUSampler leakyReLU) {
+            leakyReLU.input().sampleVolume(context, outputBuffer, volume);
+            try {
+                kernels.leakyReLU(vectorx$values(outputBuffer), outputBuffer.size(), leakyReLU.negativeFactor());
+            } catch (Throwable t) {
+                VectorX.DENSITY_MAP.disable(t);
+                return;
+            }
+        } else {
+            return;
         }
+        ci.cancel();
     }
 }

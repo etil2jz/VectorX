@@ -44,7 +44,7 @@ public final class Diagnostics {
     }
 
     private static void appendKernelLine(StringBuilder sb, String configKey, boolean vector, String disableReason, Object backend) {
-        sb.append("  kernel ").append(configKey).append(": ").append(vector ? "vector" : "scalar");
+        sb.append("  kernel ").append(configKey).append(": ").append(vector ? "vector" : backend == null ? "off" : "scalar");
         if (!vector) {
             sb.append(" (reason: ").append(disableReason).append(')');
         } else if (backend instanceof SelfDescribing sd) {

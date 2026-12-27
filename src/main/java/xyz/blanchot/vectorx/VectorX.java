@@ -15,6 +15,7 @@ import xyz.blanchot.vectorx.dispatch.CarverSkipDispatcher;
 import xyz.blanchot.vectorx.dispatch.ClampDispatcher;
 import xyz.blanchot.vectorx.dispatch.DensityMapDispatcher;
 import xyz.blanchot.vectorx.dispatch.KernelDispatcher;
+import xyz.blanchot.vectorx.dispatch.KernelHook;
 import xyz.blanchot.vectorx.dispatch.MinMaxDispatcher;
 import xyz.blanchot.vectorx.dispatch.PackedBitsDispatcher;
 import xyz.blanchot.vectorx.dispatch.SelectDispatcher;
@@ -34,85 +35,37 @@ public class VectorX implements ModInitializer {
 
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-    private static volatile DensityMapKernels activeDensityMapKernels;
-    private static volatile ClampKernels activeClampKernels;
-    private static volatile PackedBitsKernels activePackedBitsKernels;
-    private static volatile CarverSkipKernels activeCarverSkipKernels;
-    private static volatile DensityBinaryKernels activeMinMaxKernels;
-    private static volatile DensitySelectKernels activeSelectKernels;
+    private static final VectorXLog LOG = new Slf4jLog(LOGGER);
 
-    public static DensityMapKernels densityMap() {
-        DensityMapKernels k = activeDensityMapKernels;
-        if (k == null) {
-            throw new IllegalStateException("VectorX.densityMap() called before onInitialize()");
-        }
-        return k;
-    }
-
-    public static ClampKernels clamp() {
-        ClampKernels k = activeClampKernels;
-        if (k == null) {
-            throw new IllegalStateException("VectorX.clamp() called before onInitialize()");
-        }
-        return k;
-    }
-
-    public static PackedBitsKernels packedBits() {
-        PackedBitsKernels k = activePackedBitsKernels;
-        if (k == null) {
-            throw new IllegalStateException("VectorX.packedBits() called before onInitialize()");
-        }
-        return k;
-    }
-
-    public static CarverSkipKernels carverSkip() {
-        CarverSkipKernels k = activeCarverSkipKernels;
-        if (k == null) {
-            throw new IllegalStateException("VectorX.carverSkip() called before onInitialize()");
-        }
-        return k;
-    }
-
-    public static DensityBinaryKernels minMax() {
-        DensityBinaryKernels k = activeMinMaxKernels;
-        if (k == null) {
-            throw new IllegalStateException("VectorX.minMax() called before onInitialize()");
-        }
-        return k;
-    }
-
-    public static DensitySelectKernels select() {
-        DensitySelectKernels k = activeSelectKernels;
-        if (k == null) {
-            throw new IllegalStateException("VectorX.select() called before onInitialize()");
-        }
-        return k;
-    }
+    public static final KernelHook<DensityMapKernels> DENSITY_MAP = new KernelHook<>(DensityMapDispatcher.CONFIG_KEY, LOG);
+    public static final KernelHook<ClampKernels> CLAMP = new KernelHook<>(ClampDispatcher.CONFIG_KEY, LOG);
+    public static final KernelHook<DensityBinaryKernels> MIN_MAX = new KernelHook<>(MinMaxDispatcher.CONFIG_KEY, LOG);
+    public static final KernelHook<DensitySelectKernels> SELECT = new KernelHook<>(SelectDispatcher.CONFIG_KEY, LOG);
+    public static final KernelHook<PackedBitsKernels> PACKED_BITS = new KernelHook<>(PackedBitsDispatcher.CONFIG_KEY, LOG);
+    public static final KernelHook<CarverSkipKernels> CARVER_SKIP = new KernelHook<>(CarverSkipDispatcher.CONFIG_KEY, LOG);
 
     @Override
     public void onInitialize() {
-        VectorXLog log = new Slf4jLog(LOGGER);
-
         VectorXFzzyConfig fzzyConfig = ConfigApiJava.registerAndLoadConfig(VectorXFzzyConfig::new, RegisterType.CLIENT);
         VectorXConfig config = fzzyConfig.toSnapshot();
 
-        DensityMapDispatcher densityMapDispatcher = new DensityMapDispatcher(config, log);
-        activeDensityMapKernels = densityMapDispatcher.backend();
+        DensityMapDispatcher densityMapDispatcher = new DensityMapDispatcher(config, LOG);
+        DENSITY_MAP.activate(densityMapDispatcher.backend());
 
-        ClampDispatcher clampDispatcher = new ClampDispatcher(config, log);
-        activeClampKernels = clampDispatcher.backend();
+        ClampDispatcher clampDispatcher = new ClampDispatcher(config, LOG);
+        CLAMP.activate(clampDispatcher.backend());
 
-        PackedBitsDispatcher packedBitsDispatcher = new PackedBitsDispatcher(config, log);
-        activePackedBitsKernels = packedBitsDispatcher.backend();
+        PackedBitsDispatcher packedBitsDispatcher = new PackedBitsDispatcher(config, LOG);
+        PACKED_BITS.activate(packedBitsDispatcher.backend());
 
-        CarverSkipDispatcher carverSkipDispatcher = new CarverSkipDispatcher(config, log);
-        activeCarverSkipKernels = carverSkipDispatcher.backend();
+        CarverSkipDispatcher carverSkipDispatcher = new CarverSkipDispatcher(config, LOG);
+        CARVER_SKIP.activate(carverSkipDispatcher.backend());
 
-        MinMaxDispatcher minMaxDispatcher = new MinMaxDispatcher(config, log);
-        activeMinMaxKernels = minMaxDispatcher.backend();
+        MinMaxDispatcher minMaxDispatcher = new MinMaxDispatcher(config, LOG);
+        MIN_MAX.activate(minMaxDispatcher.backend());
 
-        SelectDispatcher selectDispatcher = new SelectDispatcher(config, log);
-        activeSelectKernels = selectDispatcher.backend();
+        SelectDispatcher selectDispatcher = new SelectDispatcher(config, LOG);
+        SELECT.activate(selectDispatcher.backend());
 
         List<KernelDispatcher> dispatchers = List.of(densityMapDispatcher, clampDispatcher, minMaxDispatcher, selectDispatcher, packedBitsDispatcher, carverSkipDispatcher);
 
