@@ -125,6 +125,16 @@ public final class SimdPackedBitsKernels implements PackedBitsKernels, SelfDescr
         }
     }
 
+    /** Measured: 4 bits, and 5 to 7 bits on 128-bit vectors, gain too little to pay for the scratch array. */
+    @Override
+    public boolean speedsUpGetAll(int bits) {
+        return switch (bits) {
+            case 5, 6, 7 -> LANES_4 > 2;
+            case 8, 15, 16, 32 -> true;
+            default -> false;
+        };
+    }
+
     @Override
     public void pack(int[] values, int bits, int size, long[] output) {
         Objects.requireNonNull(values, "values");

@@ -50,6 +50,9 @@ public abstract class SimpleBitStorageMixin {
         }
         int[] scratch;
         try {
+            if (!kernels.speedsUpGetAll(this.bits)) {
+                return;
+            }
             scratch = new int[this.size];
             kernels.unpack(this.data, this.bits, this.size, scratch);
         } catch (Throwable t) {
