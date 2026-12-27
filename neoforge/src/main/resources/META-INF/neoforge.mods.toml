@@ -1,0 +1,37 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "LGPL-3.0-only"
+issueTrackerURL = "https://github.com/etil2jz/VectorX/issues"
+
+[[mods]]
+modId = "vectorx"
+version = "${version}"
+displayName = "VectorX"
+authors = "etil2jz"
+displayURL = "https://github.com/etil2jz/VectorX"
+logoFile = "assets/vectorx/icon.png"
+description = "Conservative optimizations using the Java Vector API to vectorize specific Minecraft hot paths, with a mandatory scalar fallback."
+
+[[mixins]]
+config = "vectorx.mixins.json"
+
+[[dependencies.vectorx]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.vectorx]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.vectorx]]
+modId = "fzzy_config"
+type = "required"
+versionRange = "[0.7.7,)"
+ordering = "NONE"
+side = "BOTH"

@@ -1,0 +1,37 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap'
+}
+
+loom {
+    splitEnvironmentSourceSets()
+    accessWidenerPath = file("src/main/resources/vectorx.accesswidener")
+
+    mods {
+        "vectorx" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+
+    runs {
+        client {
+            vmArgs "--add-modules=jdk.incubator.vector"
+        }
+        server {
+            vmArgs "--add-modules=jdk.incubator.vector"
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+
+    modImplementation "me.fzzyhmstrs:fzzy_config:${fzzy_config_version}"
+    modRuntimeOnly "net.fabricmc:fabric-language-kotlin:${fabric_language_kotlin_version}"
+    modRuntimeOnly "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    compileOnly "io.github.llamalad7:mixinextras-fabric:${mixinextras_version}"
+    annotationProcessor "io.github.llamalad7:mixinextras-fabric:${mixinextras_version}"
+}

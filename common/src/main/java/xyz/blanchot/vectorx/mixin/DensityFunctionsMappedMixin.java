@@ -12,7 +12,7 @@ import xyz.blanchot.vectorx.kernel.DensityMapOp;
 
 /**
  * Overrides the {@code fillArray} that {@code Mapped} inherits from {@code PureTransformer}. Implementing
- * {@link DensityFunction} is what lets Loom remap the added method to its intermediary name.
+ * {@link DensityFunction} is what lets Loom remap the added method to its intermediary name on Fabric.
  */
 @Mixin(DensityFunctions.Mapped.class)
 public abstract class DensityFunctionsMappedMixin implements DensityFunction {

@@ -1,0 +1,39 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+repositories {
+    maven {
+        name = "KotlinForForge"
+        url = "https://thedarkcolour.github.io/KotlinForForge/"
+        content { includeGroup "thedarkcolour" }
+    }
+}
+
+neoForge {
+    version = project.neoforge_version
+
+    mods {
+        vectorx {
+            sourceSet sourceSets.main
+        }
+    }
+
+    runs {
+        configureEach {
+            jvmArgument "--add-modules=jdk.incubator.vector"
+        }
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument "--nogui"
+        }
+    }
+}
+
+dependencies {
+    implementation "me.fzzyhmstrs:fzzy_config:${fzzy_config_version}+neoforge"
+    runtimeOnly "thedarkcolour:kotlinforforge-neoforge:${kotlin_for_forge_version}"
+}

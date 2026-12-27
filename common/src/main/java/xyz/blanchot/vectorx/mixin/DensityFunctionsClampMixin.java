@@ -10,7 +10,7 @@ import xyz.blanchot.vectorx.kernel.ClampKernels;
 
 /**
  * Overrides the {@code fillArray} that {@code Clamp} inherits from {@code PureTransformer}. Implementing
- * {@link DensityFunction} is what lets Loom remap the added method to its intermediary name.
+ * {@link DensityFunction} is what lets Loom remap the added method to its intermediary name on Fabric.
  */
 @Mixin(DensityFunctions.Clamp.class)
 public abstract class DensityFunctionsClampMixin implements DensityFunction {
