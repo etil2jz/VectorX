@@ -18,6 +18,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class PackedBitsDifferentialTest {
@@ -248,6 +249,16 @@ class PackedBitsDifferentialTest {
                 assertArrayEquals(expected, actual, label);
                 assertEquals(-7, actual[size], label);
             }
+        }
+    }
+
+    @Test
+    void getAllStaysVanillaWithoutGain() {
+        boolean wide = IntVector.SPECIES_PREFERRED.length() > 4;
+        Set<Integer> faster = wide ? Set.of(5, 6, 7, 8, 15, 16, 32) : Set.of(8, 15, 16, 32);
+        for (int bits = 1; bits <= 32; bits++) {
+            assertEquals(faster.contains(bits), VECTOR.speedsUpGetAll(bits), "bits=" + bits);
+            assertFalse(SCALAR.speedsUpGetAll(bits), "bits=" + bits);
         }
     }
 }
