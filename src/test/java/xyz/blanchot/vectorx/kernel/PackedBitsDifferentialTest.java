@@ -10,12 +10,14 @@ import xyz.blanchot.vectorx.kernel.scalar.ScalarPackedBitsKernels;
 import xyz.blanchot.vectorx.kernel.simd.SimdPackedBitsKernels;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class PackedBitsDifferentialTest {
@@ -229,5 +231,23 @@ class PackedBitsDifferentialTest {
 
         assertThrows(NullPointerException.class, () -> SCALAR.pack(null, 8, 0, new long[0]));
         assertThrows(NullPointerException.class, () -> VECTOR.pack(null, 8, 0, new long[0]));
+    }
+
+    @Test
+    void unpackNeverWritesPastSize() {
+        Random random = new Random(21);
+        for (int bits = 1; bits <= 32; bits++) {
+            for (int size = 0; size <= 80; size++) {
+                long[] data = random.longs(size / (64 / bits) + 1).toArray();
+                int[] expected = new int[size + 32];
+                Arrays.fill(expected, -7);
+                int[] actual = expected.clone();
+                SCALAR.unpack(data, bits, size, expected);
+                VECTOR.unpack(data, bits, size, actual);
+                String label = "bits=" + bits + " size=" + size;
+                assertArrayEquals(expected, actual, label);
+                assertEquals(-7, actual[size], label);
+            }
+        }
     }
 }

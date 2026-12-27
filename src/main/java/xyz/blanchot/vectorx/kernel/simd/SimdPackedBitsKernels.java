@@ -77,6 +77,16 @@ public final class SimdPackedBitsKernels implements PackedBitsKernels, SelfDescr
         return bases;
     }
 
+    /**
+     * How many longs can be unpacked with full-width stores without writing past {@code size}. The last store of a long
+     * spills over the values of the next one, which then overwrites them. Masked stores would avoid the overlap, but
+     * Java 21 compiles them so poorly that they are no faster than the scalar loop.
+     */
+    private static int overlappingLongs(int size, int valuesPerLong, int chunksPerLong) {
+        int written = chunksPerLong * LANES_4;
+        return size < written ? 0 : (size - written) / valuesPerLong + 1;
+    }
+
     @Override
     public void unpack(long[] data, int bits, int size, int[] output) {
         Objects.requireNonNull(data, "data");
@@ -162,7 +172,7 @@ public final class SimdPackedBitsKernels implements PackedBitsKernels, SelfDescr
     }
 
     private void unpack5(long[] data, int size, int[] output) {
-        int fullLongs = size / VALUES_PER_LONG_5;
+        int fullLongs = overlappingLongs(size, VALUES_PER_LONG_5, CHUNKS_PER_LONG_5);
         int li = 0;
         for (; li < fullLongs; li++) {
             long word = data[li];
@@ -172,12 +182,7 @@ public final class SimdPackedBitsKernels implements PackedBitsKernels, SelfDescr
                 LongVector masked = broadcast.lanewise(VectorOperators.LSHR, SHIFT_BASE_5[chunk]).lanewise(VectorOperators.AND, MASK_VEC_5);
                 IntVector iv = (IntVector) masked.convertShape(VectorOperators.L2I, INT_SPECIES_4, 0);
                 int outBase = base + chunk * LANES_4;
-                int chunkLen = Math.min(LANES_4, VALUES_PER_LONG_5 - chunk * LANES_4);
-                if (chunkLen == LANES_4) {
-                    iv.intoArray(output, outBase);
-                } else {
-                    iv.intoArray(output, outBase, INT_SPECIES_4.indexInRange(0, chunkLen));
-                }
+                iv.intoArray(output, outBase);
             }
         }
         for (int i = li * VALUES_PER_LONG_5; i < size; i++) {
@@ -188,7 +193,7 @@ public final class SimdPackedBitsKernels implements PackedBitsKernels, SelfDescr
     }
 
     private void unpack6(long[] data, int size, int[] output) {
-        int fullLongs = size / VALUES_PER_LONG_6;
+        int fullLongs = overlappingLongs(size, VALUES_PER_LONG_6, CHUNKS_PER_LONG_6);
         int li = 0;
         for (; li < fullLongs; li++) {
             long word = data[li];
@@ -198,12 +203,7 @@ public final class SimdPackedBitsKernels implements PackedBitsKernels, SelfDescr
                 LongVector masked = broadcast.lanewise(VectorOperators.LSHR, SHIFT_BASE_6[chunk]).lanewise(VectorOperators.AND, MASK_VEC_6);
                 IntVector iv = (IntVector) masked.convertShape(VectorOperators.L2I, INT_SPECIES_4, 0);
                 int outBase = base + chunk * LANES_4;
-                int chunkLen = Math.min(LANES_4, VALUES_PER_LONG_6 - chunk * LANES_4);
-                if (chunkLen == LANES_4) {
-                    iv.intoArray(output, outBase);
-                } else {
-                    iv.intoArray(output, outBase, INT_SPECIES_4.indexInRange(0, chunkLen));
-                }
+                iv.intoArray(output, outBase);
             }
         }
         for (int i = li * VALUES_PER_LONG_6; i < size; i++) {
@@ -214,7 +214,7 @@ public final class SimdPackedBitsKernels implements PackedBitsKernels, SelfDescr
     }
 
     private void unpack7(long[] data, int size, int[] output) {
-        int fullLongs = size / VALUES_PER_LONG_7;
+        int fullLongs = overlappingLongs(size, VALUES_PER_LONG_7, CHUNKS_PER_LONG_7);
         int li = 0;
         for (; li < fullLongs; li++) {
             long word = data[li];
@@ -224,12 +224,7 @@ public final class SimdPackedBitsKernels implements PackedBitsKernels, SelfDescr
                 LongVector masked = broadcast.lanewise(VectorOperators.LSHR, SHIFT_BASE_7[chunk]).lanewise(VectorOperators.AND, MASK_VEC_7);
                 IntVector iv = (IntVector) masked.convertShape(VectorOperators.L2I, INT_SPECIES_4, 0);
                 int outBase = base + chunk * LANES_4;
-                int chunkLen = Math.min(LANES_4, VALUES_PER_LONG_7 - chunk * LANES_4);
-                if (chunkLen == LANES_4) {
-                    iv.intoArray(output, outBase);
-                } else {
-                    iv.intoArray(output, outBase, INT_SPECIES_4.indexInRange(0, chunkLen));
-                }
+                iv.intoArray(output, outBase);
             }
         }
         for (int i = li * VALUES_PER_LONG_7; i < size; i++) {
@@ -240,7 +235,7 @@ public final class SimdPackedBitsKernels implements PackedBitsKernels, SelfDescr
     }
 
     private void unpack15(long[] data, int size, int[] output) {
-        int fullLongs = size / VALUES_PER_LONG_15;
+        int fullLongs = overlappingLongs(size, VALUES_PER_LONG_15, CHUNKS_PER_LONG_15);
         int li = 0;
         for (; li < fullLongs; li++) {
             long word = data[li];
@@ -250,12 +245,7 @@ public final class SimdPackedBitsKernels implements PackedBitsKernels, SelfDescr
                 LongVector masked = broadcast.lanewise(VectorOperators.LSHR, SHIFT_BASE_15[chunk]).lanewise(VectorOperators.AND, MASK_VEC_15);
                 IntVector iv = (IntVector) masked.convertShape(VectorOperators.L2I, INT_SPECIES_4, 0);
                 int outBase = base + chunk * LANES_4;
-                int chunkLen = Math.min(LANES_4, VALUES_PER_LONG_15 - chunk * LANES_4);
-                if (chunkLen == LANES_4) {
-                    iv.intoArray(output, outBase);
-                } else {
-                    iv.intoArray(output, outBase, INT_SPECIES_4.indexInRange(0, chunkLen));
-                }
+                iv.intoArray(output, outBase);
             }
         }
         for (int i = li * VALUES_PER_LONG_15; i < size; i++) {
