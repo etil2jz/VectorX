@@ -7,11 +7,14 @@
     "CanyonWorldCarverMixin",
     "ClampFunctionSamplerMixin",
     "DensityBufferAccessor",
+    "GradientNoiseAccessor",
     "LerpFunctionSamplerMixin",
     "PalettedContainerMixin",
+    "PerlinNoiseMixin",
     "RangeChoiceFunctionConstSamplerMixin",
     "RangeChoiceFunctionSamplerMixin",
     "SimpleBitStorageMixin",
+    "SmearedPerlinNoiseMixin",
     "UnaryFunctionSamplerMixin"
   ],
   "injectors": {

@@ -20,6 +20,9 @@ public final class CompatibilityRegistry {
         knownConflicts.put("c2me-opts-dfc", c2meDensityFunctionCompiler);
         // Same module on NeoForge, which does not allow hyphens in mod ids.
         knownConflicts.put("c2me_opts_dfc", c2meDensityFunctionCompiler);
+        // Overwrites PerlinNoise.addToVolume and SmearedPerlinNoise.addToVolume.
+        knownConflicts.put("c2me-opts-math", List.of("perlinNoise"));
+        knownConflicts.put("c2me_opts_math", List.of("perlinNoise"));
     }
 
     public Optional<List<String>> conflictingKernels(String modId) {

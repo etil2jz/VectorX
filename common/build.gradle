@@ -41,6 +41,11 @@ sourceSets {
     }
 }
 
+// PerlinNoiseBenchmark measures the real vanilla classes.
+neoForge {
+    addModdingDependenciesTo(sourceSets.jmh)
+}
+
 dependencies {
     jmhImplementation "org.openjdk.jmh:jmh-core:${jmh_version}"
     jmhAnnotationProcessor "org.openjdk.jmh:jmh-generator-annprocess:${jmh_version}"

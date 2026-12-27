@@ -15,6 +15,7 @@ import xyz.blanchot.vectorx.dispatch.KernelDispatcher;
 import xyz.blanchot.vectorx.dispatch.KernelHook;
 import xyz.blanchot.vectorx.dispatch.MinMaxDispatcher;
 import xyz.blanchot.vectorx.dispatch.PackedBitsDispatcher;
+import xyz.blanchot.vectorx.dispatch.PerlinNoiseDispatcher;
 import xyz.blanchot.vectorx.dispatch.SelectDispatcher;
 import xyz.blanchot.vectorx.kernel.CarverSkipKernels;
 import xyz.blanchot.vectorx.kernel.ClampKernels;
@@ -22,6 +23,7 @@ import xyz.blanchot.vectorx.kernel.DensityBinaryKernels;
 import xyz.blanchot.vectorx.kernel.DensityMapKernels;
 import xyz.blanchot.vectorx.kernel.DensitySelectKernels;
 import xyz.blanchot.vectorx.kernel.PackedBitsKernels;
+import xyz.blanchot.vectorx.kernel.PerlinNoiseKernels;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -40,6 +42,7 @@ public final class VectorX {
     public static final KernelHook<DensitySelectKernels> SELECT = new KernelHook<>(SelectDispatcher.CONFIG_KEY, LOG);
     public static final KernelHook<PackedBitsKernels> PACKED_BITS = new KernelHook<>(PackedBitsDispatcher.CONFIG_KEY, LOG);
     public static final KernelHook<CarverSkipKernels> CARVER_SKIP = new KernelHook<>(CarverSkipDispatcher.CONFIG_KEY, LOG);
+    public static final KernelHook<PerlinNoiseKernels> PERLIN_NOISE = new KernelHook<>(PerlinNoiseDispatcher.CONFIG_KEY, LOG);
 
     private VectorX() {
     }
@@ -71,7 +74,10 @@ public final class VectorX {
         SelectDispatcher selectDispatcher = new SelectDispatcher(config, LOG);
         SELECT.activate(selectDispatcher.backend());
 
-        List<KernelDispatcher> dispatchers = List.of(densityMapDispatcher, clampDispatcher, minMaxDispatcher, selectDispatcher, packedBitsDispatcher, carverSkipDispatcher);
+        PerlinNoiseDispatcher perlinNoiseDispatcher = new PerlinNoiseDispatcher(config, LOG);
+        PERLIN_NOISE.activate(perlinNoiseDispatcher.backend());
+
+        List<KernelDispatcher> dispatchers = List.of(densityMapDispatcher, clampDispatcher, minMaxDispatcher, selectDispatcher, packedBitsDispatcher, carverSkipDispatcher, perlinNoiseDispatcher);
 
         LOGGER.info(Diagnostics.oneLineSummary(dispatchers));
 

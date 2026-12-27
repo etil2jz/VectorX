@@ -15,6 +15,7 @@ import xyz.blanchot.vectorx.dispatch.ClampDispatcher;
 import xyz.blanchot.vectorx.dispatch.DensityMapDispatcher;
 import xyz.blanchot.vectorx.dispatch.MinMaxDispatcher;
 import xyz.blanchot.vectorx.dispatch.PackedBitsDispatcher;
+import xyz.blanchot.vectorx.dispatch.PerlinNoiseDispatcher;
 import xyz.blanchot.vectorx.dispatch.SelectDispatcher;
 
 import java.util.LinkedHashMap;
@@ -43,6 +44,9 @@ public class VectorXFzzyConfig extends Config {
     @Comment("Backend for CanyonWorldCarver's ellipsoid skip test during cave/canyon generation. Same auto/scalar/off semantics as densityFunctionMap.")
     @RequiresAction(action = Action.RESTART)
     public ValidatedEnum<KernelMode> canyonCarverSkip = new ValidatedEnum<>(KernelMode.AUTO, ValidatedEnum.WidgetType.POPUP);
+    @Comment("Backend for PerlinNoise and SmearedPerlinNoise volumes, the noise that terrain density functions are built on. Same auto/scalar/off semantics as densityFunctionMap.")
+    @RequiresAction(action = Action.RESTART)
+    public ValidatedEnum<KernelMode> perlinNoise = new ValidatedEnum<>(KernelMode.AUTO, ValidatedEnum.WidgetType.POPUP);
     @Comment("Run the scalar-vs-vector differential self-test at startup before trusting a kernel's vector backend. Leave this on unless you have a specific reason not to.")
     @RequiresAction(action = Action.RESTART)
     public ValidatedBoolean selfTest = new ValidatedBoolean(true);
@@ -61,6 +65,7 @@ public class VectorXFzzyConfig extends Config {
         modes.put(SelectDispatcher.CONFIG_KEY, densityFunctionSelect.get());
         modes.put(PackedBitsDispatcher.CONFIG_KEY, packedStorageUnpack.get());
         modes.put(CarverSkipDispatcher.CONFIG_KEY, canyonCarverSkip.get());
+        modes.put(PerlinNoiseDispatcher.CONFIG_KEY, perlinNoise.get());
         return VectorXConfig.of(backendForcedScalar.get(), selfTest.get(), diagnostics.get(), modes);
     }
 }

@@ -11,6 +11,7 @@ import xyz.blanchot.vectorx.kernel.scalar.ScalarDensityBinaryKernels;
 import xyz.blanchot.vectorx.kernel.scalar.ScalarDensityMapKernels;
 import xyz.blanchot.vectorx.kernel.scalar.ScalarDensitySelectKernels;
 import xyz.blanchot.vectorx.kernel.scalar.ScalarPackedBitsKernels;
+import xyz.blanchot.vectorx.kernel.scalar.ScalarPerlinNoiseKernels;
 
 import java.lang.reflect.Proxy;
 
@@ -51,6 +52,13 @@ class SelfTestErrorTest {
     @Test
     void packedBits() {
         assertFalse(PackedBitsSelfTest.run(ScalarPackedBitsKernels.INSTANCE, alwaysThrowing(PackedBitsKernels.class)).passed());
+    }
+
+    @Test
+    void perlinNoise() {
+        assertFalse(PerlinNoiseSelfTest.run(ScalarPerlinNoiseKernels.INSTANCE, (values, perms, grid, amplitude) -> {
+            throw new NoSuchMethodError("boom");
+        }).passed());
     }
 
     private static <K> K alwaysThrowing(Class<K> kernels) {
