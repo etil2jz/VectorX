@@ -12,7 +12,7 @@ import xyz.blanchot.vectorx.kernel.PackedBitsKernels;
 @Mixin(PalettedContainer.class)
 public abstract class PalettedContainerMixin {
 
-    @Redirect(method = "unpack", at = @At(value = "NEW", target = "net/minecraft/util/SimpleBitStorage"))
+    @Redirect(method = "unpack", at = @At(value = "NEW", target = "(II[I)Lnet/minecraft/util/SimpleBitStorage;"))
     private static SimpleBitStorage vectorx$redirectUnpack(int bits, int size, int[] values) {
         return vectorx$vectorizedConstruct(bits, size, values);
     }
@@ -35,7 +35,7 @@ public abstract class PalettedContainerMixin {
         }
     }
 
-    @Redirect(method = "pack", at = @At(value = "NEW", target = "net/minecraft/util/SimpleBitStorage"))
+    @Redirect(method = "pack", at = @At(value = "NEW", target = "(II[I)Lnet/minecraft/util/SimpleBitStorage;"))
     private SimpleBitStorage vectorx$redirectPack(int bits, int size, int[] values) {
         return vectorx$vectorizedConstruct(bits, size, values);
     }

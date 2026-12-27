@@ -11,8 +11,6 @@ import xyz.blanchot.vectorx.kernel.PackedBitsKernels;
 import xyz.blanchot.vectorx.kernel.SelfDescribing;
 import xyz.blanchot.vectorx.kernel.scalar.ScalarPackedBitsKernels;
 
-import java.lang.foreign.MemorySegment;
-import java.nio.ByteOrder;
 import java.util.Objects;
 
 public final class SimdPackedBitsKernels implements PackedBitsKernels, SelfDescribing {
@@ -288,12 +286,11 @@ public final class SimdPackedBitsKernels implements PackedBitsKernels, SelfDescr
     }
 
     private void unpack8(long[] data, int size, int[] output) {
-        MemorySegment segment = MemorySegment.ofArray(data);
         int bytesPerChunk = BYTE_SPECIES.length();
         int i = 0;
         int chunkBound = (size / bytesPerChunk) * bytesPerChunk;
         for (; i < chunkBound; i += bytesPerChunk) {
-            ByteVector bv = ByteVector.fromMemorySegment(BYTE_SPECIES, segment, i, ByteOrder.LITTLE_ENDIAN);
+            ByteVector bv = LongVector.fromArray(LONG_SPECIES_4, data, i / 8).reinterpretAsBytes();
             for (int part = 0; part < BYTE_TO_INT_PARTS; part++) {
                 IntVector iv = (IntVector) bv.convertShape(VectorOperators.ZERO_EXTEND_B2I, INT_SPECIES, part);
                 iv.intoArray(output, i + part * INT_SPECIES.length());
@@ -307,12 +304,11 @@ public final class SimdPackedBitsKernels implements PackedBitsKernels, SelfDescr
     }
 
     private void unpack16(long[] data, int size, int[] output) {
-        MemorySegment segment = MemorySegment.ofArray(data);
         int shortsPerChunk = SHORT_SPECIES.length();
         int i = 0;
         int chunkBound = (size / shortsPerChunk) * shortsPerChunk;
         for (; i < chunkBound; i += shortsPerChunk) {
-            ShortVector sv = ShortVector.fromMemorySegment(SHORT_SPECIES, segment, (long) i * 2, ByteOrder.LITTLE_ENDIAN);
+            ShortVector sv = LongVector.fromArray(LONG_SPECIES_4, data, i / 4).reinterpretAsShorts();
             for (int part = 0; part < SHORT_TO_INT_PARTS; part++) {
                 IntVector iv = (IntVector) sv.convertShape(VectorOperators.ZERO_EXTEND_S2I, INT_SPECIES, part);
                 iv.intoArray(output, i + part * INT_SPECIES.length());
@@ -326,12 +322,11 @@ public final class SimdPackedBitsKernels implements PackedBitsKernels, SelfDescr
     }
 
     private void unpack32(long[] data, int size, int[] output) {
-        MemorySegment segment = MemorySegment.ofArray(data);
         int intsPerChunk = INT_SPECIES.length();
         int i = 0;
         int chunkBound = (size / intsPerChunk) * intsPerChunk;
         for (; i < chunkBound; i += intsPerChunk) {
-            IntVector iv = IntVector.fromMemorySegment(INT_SPECIES, segment, (long) i * 4, ByteOrder.LITTLE_ENDIAN);
+            IntVector iv = LongVector.fromArray(LONG_SPECIES_4, data, i / 2).reinterpretAsInts();
             iv.intoArray(output, i);
         }
         for (; i < size; i++) {

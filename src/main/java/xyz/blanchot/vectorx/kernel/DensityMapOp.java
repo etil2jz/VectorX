@@ -6,6 +6,5 @@ public enum DensityMapOp {
     CUBE,
     HALF_NEGATIVE,
     QUARTER_NEGATIVE,
-    RECIPROCAL,
     SQUEEZE
 }

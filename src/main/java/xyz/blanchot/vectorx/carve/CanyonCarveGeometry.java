@@ -2,6 +2,7 @@ package xyz.blanchot.vectorx.carve;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.CarvingMask;
 import xyz.blanchot.vectorx.kernel.CarverSkipKernels;
 
 public final class CanyonCarveGeometry {
@@ -11,22 +12,39 @@ public final class CanyonCarveGeometry {
     private CanyonCarveGeometry() {
     }
 
-    public static void sweepVectorized(ChunkPos chunkPos, double x, double y, double z, double horizontalRadius, double verticalRadius, int outputMinY, int outputMaxY, int minGenY, float[] widthFactorPerHeight, CarverSkipKernels skipKernel, CarveSink sink) {
+    public static boolean sweepVectorized(
+            ChunkPos chunkPos,
+            double x,
+            double y,
+            double z,
+            double horizontalRadius,
+            double verticalRadius,
+            int minGenY,
+            int genDepth,
+            boolean isUpgrading,
+            boolean debugEnabled,
+            float[] widthFactorPerHeight,
+            CarverSkipKernels skipKernel,
+            CarvingMask mask,
+            CarveSink sink
+    ) {
         double centerX = chunkPos.getMiddleBlockX();
         double centerZ = chunkPos.getMiddleBlockZ();
         double maxDelta = 16.0 + horizontalRadius * 2.0;
         if (Math.abs(x - centerX) > maxDelta || Math.abs(z - centerZ) > maxDelta) {
-            return;
+            return false;
         }
 
         int chunkMinX = chunkPos.getMinBlockX();
         int chunkMinZ = chunkPos.getMinBlockZ();
         int minXIndex = Math.max(Mth.floor(x - horizontalRadius) - chunkMinX - 1, 0);
         int maxXIndex = Math.min(Mth.floor(x + horizontalRadius) - chunkMinX, 15);
-        int minY = Math.max(Mth.floor(y - verticalRadius) - 1, outputMinY);
-        int maxY = Math.min(Mth.floor(y + verticalRadius) + 1, outputMaxY);
+        int minY = Math.max(Mth.floor(y - verticalRadius) - 1, minGenY + 1);
+        int protectedBlocksOnTop = isUpgrading ? 0 : 7;
+        int maxY = Math.min(Mth.floor(y + verticalRadius) + 1, minGenY + genDepth - 1 - protectedBlocksOnTop);
         int minZIndex = Math.max(Mth.floor(z - horizontalRadius) - chunkMinZ - 1, 0);
         int maxZIndex = Math.min(Mth.floor(z + horizontalRadius) - chunkMinZ, 15);
+        boolean carved = false;
 
         int yRange = maxY - minY;
         boolean[] skipMask = yRange > 0 ? new boolean[yRange] : EMPTY_MASK;
@@ -43,33 +61,53 @@ public final class CanyonCarveGeometry {
                     continue;
                 }
 
-                skipKernel.canyonSkipMask(horizSum, y, verticalRadius, widthFactorPerHeight, minGenY, minY, maxY, skipMask);
+                skipKernel.canyonSkipMask(horizSum, y, verticalRadius, widthFactorPerHeight,
+                        minGenY, minY, maxY, skipMask);
 
                 for (int worldY = maxY; worldY > minY; worldY--) {
-                    if (!skipMask[worldY - minY - 1]) {
-                        sink.carve(xIndex, worldY, zIndex);
+                    if (!skipMask[worldY - minY - 1] && (!mask.get(xIndex, worldY, zIndex) || debugEnabled)) {
+                        mask.set(xIndex, worldY, zIndex);
+                        carved |= sink.carve(xIndex, worldY, zIndex);
                     }
                 }
             }
         }
+
+        return carved;
     }
 
-    public static void sweepReference(ChunkPos chunkPos, double x, double y, double z, double horizontalRadius, double verticalRadius, int outputMinY, int outputMaxY, int minGenY, float[] widthFactorPerHeight, CarveSink sink) {
+    public static boolean sweepReference(
+            ChunkPos chunkPos,
+            double x,
+            double y,
+            double z,
+            double horizontalRadius,
+            double verticalRadius,
+            int minGenY,
+            int genDepth,
+            boolean isUpgrading,
+            boolean debugEnabled,
+            float[] widthFactorPerHeight,
+            CarvingMask mask,
+            CarveSink sink
+    ) {
         double centerX = chunkPos.getMiddleBlockX();
         double centerZ = chunkPos.getMiddleBlockZ();
         double maxDelta = 16.0 + horizontalRadius * 2.0;
         if (Math.abs(x - centerX) > maxDelta || Math.abs(z - centerZ) > maxDelta) {
-            return;
+            return false;
         }
 
         int chunkMinX = chunkPos.getMinBlockX();
         int chunkMinZ = chunkPos.getMinBlockZ();
         int minXIndex = Math.max(Mth.floor(x - horizontalRadius) - chunkMinX - 1, 0);
         int maxXIndex = Math.min(Mth.floor(x + horizontalRadius) - chunkMinX, 15);
-        int minY = Math.max(Mth.floor(y - verticalRadius) - 1, outputMinY);
-        int maxY = Math.min(Mth.floor(y + verticalRadius) + 1, outputMaxY);
+        int minY = Math.max(Mth.floor(y - verticalRadius) - 1, minGenY + 1);
+        int protectedBlocksOnTop = isUpgrading ? 0 : 7;
+        int maxY = Math.min(Mth.floor(y + verticalRadius) + 1, minGenY + genDepth - 1 - protectedBlocksOnTop);
         int minZIndex = Math.max(Mth.floor(z - horizontalRadius) - chunkMinZ - 1, 0);
         int maxZIndex = Math.min(Mth.floor(z + horizontalRadius) - chunkMinZ, 15);
+        boolean carved = false;
 
         for (int xIndex = minXIndex; xIndex <= maxXIndex; xIndex++) {
             int worldX = chunkPos.getBlockX(xIndex);
@@ -84,21 +122,26 @@ public final class CanyonCarveGeometry {
 
                 for (int worldY = maxY; worldY > minY; worldY--) {
                     double yd = (worldY - 0.5 - y) / verticalRadius;
-                    if (!referenceShouldSkip(widthFactorPerHeight, minGenY, xd, yd, zd, worldY)) {
-                        sink.carve(xIndex, worldY, zIndex);
+                    boolean skip = referenceShouldSkip(widthFactorPerHeight, minGenY, xd, yd, zd, worldY);
+                    if (!skip && (!mask.get(xIndex, worldY, zIndex) || debugEnabled)) {
+                        mask.set(xIndex, worldY, zIndex);
+                        carved |= sink.carve(xIndex, worldY, zIndex);
                     }
                 }
             }
         }
+
+        return carved;
     }
 
-    private static boolean referenceShouldSkip(float[] widthFactorPerHeight, int minGenY, double xd, double yd, double zd, int worldY) {
+    private static boolean referenceShouldSkip(float[] widthFactorPerHeight, int minGenY,
+                                               double xd, double yd, double zd, int worldY) {
         int yIndex = worldY - minGenY;
         return (xd * xd + zd * zd) * widthFactorPerHeight[yIndex - 1] + yd * yd / 6.0 >= 1.0;
     }
 
     @FunctionalInterface
     public interface CarveSink {
-        void carve(int xIndex, int worldY, int zIndex);
+        boolean carve(int xIndex, int worldY, int zIndex);
     }
 }

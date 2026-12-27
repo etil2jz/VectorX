@@ -30,8 +30,8 @@ public class ClampBenchmark {
     @Param({"32", "97", "128", "4096"})
     public int size;
 
-    private float[] source;
-    private float[] scratch;
+    private double[] source;
+    private double[] scratch;
 
     private ClampKernels scalarBackend;
     private ClampKernels vectorBackend;
@@ -39,26 +39,26 @@ public class ClampBenchmark {
     @Setup(Level.Trial)
     public void setup() {
         Random random = new Random(42);
-        source = new float[size];
+        source = new double[size];
         for (int i = 0; i < size; i++) {
-            source[i] = (float) ((random.nextDouble() - 0.5) * 4.0);
+            source[i] = (random.nextDouble() - 0.5) * 4.0;
         }
-        scratch = new float[size];
+        scratch = new double[size];
         scalarBackend = ScalarClampKernels.INSTANCE;
         vectorBackend = SimdClampKernels.INSTANCE;
     }
 
     @Benchmark
-    public float[] scalarOptimized() {
+    public double[] scalarOptimized() {
         System.arraycopy(source, 0, scratch, 0, size);
-        scalarBackend.clampInPlace(scratch, size, -1.0F, 1.0F);
+        scalarBackend.clampInPlace(scratch, -1.0, 1.0);
         return scratch;
     }
 
     @Benchmark
-    public float[] vector() {
+    public double[] vector() {
         System.arraycopy(source, 0, scratch, 0, size);
-        vectorBackend.clampInPlace(scratch, size, -1.0F, 1.0F);
+        vectorBackend.clampInPlace(scratch, -1.0, 1.0);
         return scratch;
     }
 }

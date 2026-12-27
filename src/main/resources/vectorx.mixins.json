@@ -1,18 +1,13 @@
 {
   "required": false,
   "package": "xyz.blanchot.vectorx.mixin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "BinaryFunctionMinMaxMixin",
     "CanyonWorldCarverMixin",
-    "ClampFunctionSamplerMixin",
-    "DensityBufferAccessor",
-    "LerpFunctionSamplerMixin",
+    "DensityFunctionsClampMixin",
+    "DensityFunctionsMappedMixin",
     "PalettedContainerMixin",
-    "RangeChoiceFunctionConstSamplerMixin",
-    "RangeChoiceFunctionSamplerMixin",
-    "SimpleBitStorageMixin",
-    "UnaryFunctionSamplerMixin"
+    "SimpleBitStorageMixin"
   ],
   "injectors": {
     "defaultRequire": 0

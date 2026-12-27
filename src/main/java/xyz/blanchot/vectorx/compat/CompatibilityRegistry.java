@@ -14,9 +14,7 @@ public final class CompatibilityRegistry {
         knownConflicts.put("lithium", List.of("packedStorageUnpack"));
         knownConflicts.put("c2me-opts-dfc", List.of(
                 "densityFunctionMap",
-                "densityFunctionClamp",
-                "densityFunctionMinMax",
-                "densityFunctionSelect"));
+                "densityFunctionClamp"));
     }
 
     public Optional<List<String>> conflictingKernels(String modId) {

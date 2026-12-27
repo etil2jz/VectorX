@@ -28,14 +28,14 @@ import java.util.concurrent.TimeUnit;
 @Fork(1)
 public class DensityMapBenchmark {
 
-    @Param({"128", "4096", "98304"})
+    @Param({"32", "97", "128", "4096"})
     public int size;
 
-    @Param({"ABS", "SQUARE", "CUBE", "HALF_NEGATIVE", "QUARTER_NEGATIVE", "RECIPROCAL", "SQUEEZE"})
+    @Param({"ABS", "SQUARE", "CUBE", "HALF_NEGATIVE", "QUARTER_NEGATIVE", "SQUEEZE"})
     public DensityMapOp op;
 
-    private float[] source;
-    private float[] scratch;
+    private double[] source;
+    private double[] scratch;
 
     private DensityMapKernels scalarBackend;
     private DensityMapKernels vectorBackend;
@@ -43,26 +43,26 @@ public class DensityMapBenchmark {
     @Setup(Level.Trial)
     public void setup() {
         Random random = new Random(42);
-        source = new float[size];
+        source = new double[size];
         for (int i = 0; i < size; i++) {
-            source[i] = (float) ((random.nextDouble() - 0.5) * 4.0);
+            source[i] = (random.nextDouble() - 0.5) * 4.0;
         }
-        scratch = new float[size];
+        scratch = new double[size];
         scalarBackend = ScalarDensityMapKernels.INSTANCE;
         vectorBackend = SimdDensityMapKernels.INSTANCE;
     }
 
     @Benchmark
-    public float[] scalarOptimized() {
+    public double[] scalarOptimized() {
         System.arraycopy(source, 0, scratch, 0, size);
-        scalarBackend.apply(scratch, size, op);
+        scalarBackend.apply(scratch, op);
         return scratch;
     }
 
     @Benchmark
-    public float[] vector() {
+    public double[] vector() {
         System.arraycopy(source, 0, scratch, 0, size);
-        vectorBackend.apply(scratch, size, op);
+        vectorBackend.apply(scratch, op);
         return scratch;
     }
 }

@@ -1,6 +1,6 @@
 package xyz.blanchot.vectorx.kernel.simd;
 
-import jdk.incubator.vector.FloatVector;
+import jdk.incubator.vector.DoubleVector;
 import jdk.incubator.vector.VectorOperators;
 import jdk.incubator.vector.VectorSpecies;
 import xyz.blanchot.vectorx.kernel.DensityMapKernels;
@@ -14,63 +14,41 @@ public final class SimdDensityMapKernels implements DensityMapKernels, SelfDescr
 
     public static final SimdDensityMapKernels INSTANCE = new SimdDensityMapKernels();
 
-    private static final VectorSpecies<Float> SPECIES = FloatVector.SPECIES_PREFERRED;
+    private static final VectorSpecies<Double> SPECIES = DoubleVector.SPECIES_PREFERRED;
 
     private SimdDensityMapKernels() {
     }
 
-    private static FloatVector leakyReLU(FloatVector v, float negativeFactor) {
-        return v.mul(negativeFactor).blend(v, v.compare(VectorOperators.GT, 0.0F));
-    }
-
-    private static FloatVector squeeze(FloatVector v) {
-        FloatVector clamped = v.min(1.0F).blend(-1.0F, v.compare(VectorOperators.LT, -1.0F));
-        FloatVector cube = clamped.mul(clamped).mul(clamped);
-        return clamped.div(2.0F).sub(cube.div(24.0F));
-    }
-
-    private static FloatVector transform(DensityMapOp op, FloatVector v) {
+    private static DoubleVector transform(DensityMapOp op, DoubleVector v) {
         return switch (op) {
             case ABS -> v.abs();
             case SQUARE -> v.mul(v);
             case CUBE -> v.mul(v).mul(v);
-            case HALF_NEGATIVE -> leakyReLU(v, 0.5F);
-            case QUARTER_NEGATIVE -> leakyReLU(v, 0.25F);
-            case RECIPROCAL -> FloatVector.broadcast(SPECIES, 1.0F).div(v);
-            case SQUEEZE -> squeeze(v);
+            case HALF_NEGATIVE -> v.blend(v.mul(0.5), v.compare(VectorOperators.LE, 0.0));
+            case QUARTER_NEGATIVE -> v.blend(v.mul(0.25), v.compare(VectorOperators.LE, 0.0));
+            case SQUEEZE -> {
+                DoubleVector clamped = v.min(1.0).blend(-1.0, v.compare(VectorOperators.LT, -1.0));
+                DoubleVector cube = clamped.mul(clamped).mul(clamped);
+                // Not a multiply by 1.0 / 24.0: it rounds differently, and terrain must stay bit-exact.
+                yield clamped.mul(0.5).sub(cube.div(24.0));
+            }
         };
     }
 
     @Override
-    public void apply(float[] values, int length, DensityMapOp op) {
+    public void apply(double[] values, DensityMapOp op) {
         Objects.requireNonNull(values, "values");
         Objects.requireNonNull(op, "op");
-        Objects.checkFromIndexSize(0, length, values.length);
 
+        int length = values.length;
         int bound = SPECIES.loopBound(length);
         int i = 0;
         for (; i < bound; i += SPECIES.length()) {
-            FloatVector v = FloatVector.fromArray(SPECIES, values, i);
+            DoubleVector v = DoubleVector.fromArray(SPECIES, values, i);
             transform(op, v).intoArray(values, i);
         }
         for (; i < length; i++) {
             values[i] = ScalarDensityMapKernels.transform(op, values[i]);
-        }
-    }
-
-    @Override
-    public void leakyReLU(float[] values, int length, float negativeFactor) {
-        Objects.requireNonNull(values, "values");
-        Objects.checkFromIndexSize(0, length, values.length);
-
-        int bound = SPECIES.loopBound(length);
-        int i = 0;
-        for (; i < bound; i += SPECIES.length()) {
-            FloatVector v = FloatVector.fromArray(SPECIES, values, i);
-            leakyReLU(v, negativeFactor).intoArray(values, i);
-        }
-        for (; i < length; i++) {
-            values[i] = ScalarDensityMapKernels.leakyReLU(values[i], negativeFactor);
         }
     }
 

@@ -16,14 +16,10 @@ import xyz.blanchot.vectorx.dispatch.ClampDispatcher;
 import xyz.blanchot.vectorx.dispatch.DensityMapDispatcher;
 import xyz.blanchot.vectorx.dispatch.KernelDispatcher;
 import xyz.blanchot.vectorx.dispatch.KernelHook;
-import xyz.blanchot.vectorx.dispatch.MinMaxDispatcher;
 import xyz.blanchot.vectorx.dispatch.PackedBitsDispatcher;
-import xyz.blanchot.vectorx.dispatch.SelectDispatcher;
 import xyz.blanchot.vectorx.kernel.CarverSkipKernels;
 import xyz.blanchot.vectorx.kernel.ClampKernels;
-import xyz.blanchot.vectorx.kernel.DensityBinaryKernels;
 import xyz.blanchot.vectorx.kernel.DensityMapKernels;
-import xyz.blanchot.vectorx.kernel.DensitySelectKernels;
 import xyz.blanchot.vectorx.kernel.PackedBitsKernels;
 
 import java.util.ArrayList;
@@ -39,8 +35,6 @@ public class VectorX implements ModInitializer {
 
     public static final KernelHook<DensityMapKernels> DENSITY_MAP = new KernelHook<>(DensityMapDispatcher.CONFIG_KEY, LOG);
     public static final KernelHook<ClampKernels> CLAMP = new KernelHook<>(ClampDispatcher.CONFIG_KEY, LOG);
-    public static final KernelHook<DensityBinaryKernels> MIN_MAX = new KernelHook<>(MinMaxDispatcher.CONFIG_KEY, LOG);
-    public static final KernelHook<DensitySelectKernels> SELECT = new KernelHook<>(SelectDispatcher.CONFIG_KEY, LOG);
     public static final KernelHook<PackedBitsKernels> PACKED_BITS = new KernelHook<>(PackedBitsDispatcher.CONFIG_KEY, LOG);
     public static final KernelHook<CarverSkipKernels> CARVER_SKIP = new KernelHook<>(CarverSkipDispatcher.CONFIG_KEY, LOG);
 
@@ -61,13 +55,7 @@ public class VectorX implements ModInitializer {
         CarverSkipDispatcher carverSkipDispatcher = new CarverSkipDispatcher(config, LOG);
         CARVER_SKIP.activate(carverSkipDispatcher.backend());
 
-        MinMaxDispatcher minMaxDispatcher = new MinMaxDispatcher(config, LOG);
-        MIN_MAX.activate(minMaxDispatcher.backend());
-
-        SelectDispatcher selectDispatcher = new SelectDispatcher(config, LOG);
-        SELECT.activate(selectDispatcher.backend());
-
-        List<KernelDispatcher> dispatchers = List.of(densityMapDispatcher, clampDispatcher, minMaxDispatcher, selectDispatcher, packedBitsDispatcher, carverSkipDispatcher);
+        List<KernelDispatcher> dispatchers = List.of(densityMapDispatcher, clampDispatcher, packedBitsDispatcher, carverSkipDispatcher);
 
         LOGGER.info(Diagnostics.oneLineSummary(dispatchers));
 

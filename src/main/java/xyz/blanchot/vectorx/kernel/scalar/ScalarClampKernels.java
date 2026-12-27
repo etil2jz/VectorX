@@ -12,21 +12,20 @@ public final class ScalarClampKernels implements ClampKernels, SelfDescribing {
     private ScalarClampKernels() {
     }
 
-    public static float transform(float value, float min, float max) {
+    public static double transform(double value, double min, double max) {
         return value < min ? min : Math.min(value, max);
     }
 
     @Override
-    public void clampInPlace(float[] values, int length, float min, float max) {
+    public void clampInPlace(double[] values, double min, double max) {
         Objects.requireNonNull(values, "values");
-        Objects.checkFromIndexSize(0, length, values.length);
-        for (int i = 0; i < length; i++) {
+        for (int i = 0; i < values.length; i++) {
             values[i] = transform(values[i], min, max);
         }
     }
 
     @Override
     public String describe() {
-        return "scalar reference backend for element-wise float[] clamp";
+        return "scalar reference backend for element-wise double[] clamp";
     }
 }

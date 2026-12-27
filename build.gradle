@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
     id 'maven-publish'
 }
 
@@ -26,6 +26,7 @@ repositories {
 
 loom {
     splitEnvironmentSourceSets()
+    accessWidenerPath = file("src/main/resources/vectorx.accesswidener")
 
     mods {
         "vectorx" {
@@ -47,25 +48,12 @@ loom {
 dependencies {
     // To change the versions see the gradle.properties file
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-    compileOnly "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
-    // Loom's dev-workspace Minecraft jar has fabric-api's own mixins already
-    // woven into vanilla classes (a dev-convenience Loom applies whenever
-    // fabric-api is anywhere in the dependency graph, not a production
-    // behavior). That means even vanilla server bootstrap code references
-    // fabric-api types in its bytecode in *this* jar, so the plain JUnit
-    // `test` task's runtimeClasspath -- unlike Loom's own runServer/runClient
-    // tasks, which build their own classpath and don't need this -- needs
-    // fabric-api on it too, or Bootstrap.bootStrap() throws
-    // NoClassDefFoundError trying to load a class like
-    // net.fabricmc.fabric.api.registry.fluid.EntityFluidExtension. Real
-    // production servers run the real, unpatched vanilla jar and never hit
-    // this; it's purely a dev/test-environment artifact.
-    testRuntimeOnly "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
-
-    implementation "me.fzzyhmstrs:fzzy_config:${fzzy_config_version}"
-    runtimeOnly "net.fabricmc:fabric-language-kotlin:${fabric_language_kotlin_version}"
+    modImplementation "me.fzzyhmstrs:fzzy_config:${fzzy_config_version}"
+    modRuntimeOnly "net.fabricmc:fabric-language-kotlin:${fabric_language_kotlin_version}"
+    modRuntimeOnly "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
     compileOnly "io.github.llamalad7:mixinextras-fabric:${mixinextras_version}"
     annotationProcessor "io.github.llamalad7:mixinextras-fabric:${mixinextras_version}"
@@ -128,8 +116,11 @@ java {
     // If you remove this line, sources will not be generated.
     withSourcesJar()
 
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
+    // Minecraft 1.21.1 runs on Java 21, Loom needs a newer JDK to run Gradle. "options.release" cannot be used
+    // instead of a toolchain: it hides the incubator modules.
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
 }
 
 jar {

@@ -22,13 +22,14 @@
       "xyz.blanchot.vectorx.client.VectorXClient"
     ]
   },
+  "accessWidener": "vectorx.accesswidener",
   "mixins": [
     "vectorx.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.19.5",
-    "minecraft": "~26.3",
-    "java": ">=25",
+    "minecraft": "1.21.1",
+    "java": ">=21",
     "fzzy_config": ">=0.7.7",
     "fabric-language-kotlin": ">=1.13.13"
   }

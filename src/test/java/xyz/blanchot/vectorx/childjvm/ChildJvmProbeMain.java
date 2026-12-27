@@ -12,7 +12,7 @@ public final class ChildJvmProbeMain {
     private ChildJvmProbeMain() {
     }
 
-    static void main() {
+    public static void main(String[] args) {
         VectorXConfig config = VectorXConfig.defaults();
         PackedBitsDispatcher dispatcher = new PackedBitsDispatcher(config, VectorXLog.console());
         System.out.println("backend=" + (dispatcher.isVector() ? "vector" : "scalar"));
