@@ -12,9 +12,12 @@ public final class CompatibilityRegistry {
 
     public CompatibilityRegistry() {
         knownConflicts.put("lithium", List.of("packedStorageUnpack"));
-        knownConflicts.put("c2me-opts-dfc", List.of(
+        List<String> c2meDensityFunctionCompiler = List.of(
                 "densityFunctionMap",
-                "densityFunctionClamp"));
+                "densityFunctionClamp");
+        knownConflicts.put("c2me-opts-dfc", c2meDensityFunctionCompiler);
+        // Same module on NeoForge, which does not allow hyphens in mod ids.
+        knownConflicts.put("c2me_opts_dfc", c2meDensityFunctionCompiler);
     }
 
     public Optional<List<String>> conflictingKernels(String modId) {
