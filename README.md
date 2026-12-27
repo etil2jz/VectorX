@@ -10,6 +10,7 @@ scalar fallback.**
 [![Modrinth](https://img.shields.io/badge/download-Modrinth-00AF5C)](https://modrinth.com/mod/vectorx)
 [![Minecraft](https://img.shields.io/badge/Minecraft-26.3-green)](https://fabricmc.net/)
 [![Fabric](https://img.shields.io/badge/mod%20loader-Fabric-dbd0b4)](https://fabricmc.net/)
+[![NeoForge](https://img.shields.io/badge/mod%20loader-NeoForge-d7742f)](https://neoforged.net/)
 
 </div>
 
@@ -83,13 +84,15 @@ otherwise                    →  vector
 
 ## Requirements
 
-|              |                                                             |
-|--------------|-------------------------------------------------------------|
-| Minecraft    | 26.3                                                        |
-| Mod loader   | Fabric Loader ≥ 0.19.5                                      |
-| Java         | **25 or newer**                                             |
-| Dependencies | [Fzzy Config](https://modrinth.com/mod/fzzy-config) ≥ 0.7.7 |
-| Side         | Client and server (`environment: *`)                        |
+|              | Fabric | NeoForge |
+|--------------|--------|----------|
+| Minecraft    | 26.3 | 26.3 |
+| Mod loader   | Fabric Loader ≥ 0.19.5 | NeoForge ≥ 26.3.0.76 |
+| Java         | **25 or newer** | **25 or newer** |
+| Dependencies | [Fzzy Config](https://modrinth.com/mod/fzzy-config) ≥ 0.7.7, [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin) | [Fzzy Config](https://modrinth.com/mod/fzzy-config) ≥ 0.7.7, [KotlinLangForge](https://modrinth.com/mod/kotlin-lang-forge) |
+| Side         | Client and server | Client and server |
+
+Each loader has its own jar: `vectorx-fabric-*.jar` or `vectorx-neoforge-*.jar`. Both contain the same kernels and Mixins.
 
 Fabric API is **not** required.
 
@@ -116,7 +119,7 @@ exact reason each kernel fell back and the vector width actually selected.
 
 VectorX uses [Fzzy Config](https://modrinth.com/mod/fzzy-config): edit the generated TOML file under `config/`, or open
 the settings screen in-game via
-[Mod Menu](https://modrinth.com/mod/modmenu).
+[Mod Menu](https://modrinth.com/mod/modmenu) on Fabric, or the built-in mod list on NeoForge.
 
 | Option                 | Default | Effect                                                                                                                                |
 |------------------------|---------|---------------------------------------------------------------------------------------------------------------------------------------|
@@ -130,8 +133,8 @@ the settings screen in-game via
 | `selfTest`             | `true`  | Runs the scalar-vs-vector differential check at startup before trusting a vector backend. Leave this on.                              |
 | `diagnostics`          | `false` | Logs a full startup report: module resolution, per-kernel backend, fallback reason, vector species, and known mod interactions.       |
 
-Every option except `diagnostics` requires a **restart**: backends are resolved once during
-`onInitialize()` and cached in static fields.
+Every option except `diagnostics` requires a **restart**: backends are resolved once when
+the mod is loaded and cached in static fields.
 
 The config is deliberately **not** synced from server to client — it is a per-machine performance setting, not gameplay
 data.
@@ -169,15 +172,20 @@ cd VectorX
 ./gradlew build
 ```
 
-The jar lands in `build/libs/`. JDK 25 is required.
+The jars land in `fabric/build/libs/` and `neoforge/build/libs/`. JDK 25 is required.
 
 ```bash
-./gradlew test      # unit + differential + child-JVM scalar-path tests
-./gradlew jmhRun    # JMH microbenchmarks (adds --add-modules automatically)
-./gradlew runServer # dev server, Vector API module pre-enabled
+./gradlew test                # unit + differential + child-JVM scalar-path tests
+./gradlew jmhRun              # JMH microbenchmarks (adds --add-modules automatically)
+./gradlew :fabric:runServer   # Fabric dev server, Vector API module pre-enabled
+./gradlew :neoforge:runServer # NeoForge dev server, Vector API module pre-enabled
 ```
 
 ### Project layout
+
+Three Gradle projects: `common` holds all the code below, compiled against plain Minecraft so that it cannot depend on a
+loader. `fabric` and `neoforge` compile those sources into their own jar, and only add an entry point and the mod
+metadata.
 
 ```
 kernel/          interfaces + scalar/ and simd/ implementations of each kernel
@@ -189,7 +197,7 @@ diag/            one-line summary + optional full startup report
 compat/          informational registry of known mod interactions
 ```
 
-The architecture keeps Minecraft, Fabric and Fzzy Config out of the kernels entirely:
+The architecture keeps Minecraft, the mod loaders and Fzzy Config out of the kernels entirely:
 `VectorXConfig` is a plain immutable snapshot, so dispatchers, kernels and their tests all run in a bare JVM.
 
 ## License
@@ -199,5 +207,6 @@ The architecture keeps Minecraft, Fabric and Fzzy Config out of the kernels enti
 ## Credits
 
 Created by [etil2jz](https://github.com/etil2jz). Built with
-[Fabric Loom](https://github.com/FabricMC/fabric-loom), configured with
+[Fabric Loom](https://github.com/FabricMC/fabric-loom) and
+[ModDevGradle](https://github.com/neoforged/ModDevGradle), configured with
 [Fzzy Config](https://github.com/fzzyhmstrs/fzzy_config) by fzzyhmstrs.

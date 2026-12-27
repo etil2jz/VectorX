@@ -1,0 +1,56 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+repositories {
+    maven {
+        name = "Fabric"
+        url = "https://maven.fabricmc.net/"
+    }
+}
+
+// Plain Minecraft without any loader API, so that nothing here can depend on Fabric or NeoForge.
+neoForge {
+    neoFormVersion = project.neo_form_version
+    addModdingDependenciesTo(sourceSets.test)
+}
+
+dependencies {
+    // Only the loader-independent config API is used here, so either build would do.
+    compileOnly "me.fzzyhmstrs:fzzy_config:${fzzy_config_version}+neoforge"
+
+    // Both are provided by the loaders at runtime.
+    compileOnly "net.fabricmc:sponge-mixin:${mixin_version}"
+    compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+
+    testImplementation platform("org.junit:junit-bom:${junit_version}")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+tasks.named("test", Test) {
+    useJUnitPlatform()
+    jvmArgs "--add-modules=jdk.incubator.vector"
+}
+
+// --- JMH benchmark source set (manually wired) ---
+sourceSets {
+    jmh {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+dependencies {
+    jmhImplementation "org.openjdk.jmh:jmh-core:${jmh_version}"
+    jmhAnnotationProcessor "org.openjdk.jmh:jmh-generator-annprocess:${jmh_version}"
+}
+
+tasks.register("jmhRun", JavaExec) {
+    group = "verification"
+    description = "Runs the JMH benchmarks (jdk.incubator.vector required at runtime)."
+    dependsOn tasks.named("jmhClasses")
+    classpath = sourceSets.jmh.runtimeClasspath
+    mainClass.set("org.openjdk.jmh.Main")
+    jvmArgs = ["--add-modules=jdk.incubator.vector"]
+}

@@ -1,0 +1,45 @@
+plugins {
+    id 'net.fabricmc.fabric-loom'
+}
+
+repositories {
+    maven {
+        // ModMenu, a transitive dependency of Fzzy Config.
+        name = "Terraformers"
+        url = "https://maven.terraformersmc.com/"
+        content { includeGroup "com.terraformersmc" }
+    }
+}
+
+loom {
+    splitEnvironmentSourceSets()
+
+    mods {
+        "vectorx" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+
+    runs {
+        client {
+            vmArgs "--add-modules=jdk.incubator.vector"
+        }
+        server {
+            vmArgs "--add-modules=jdk.incubator.vector"
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+
+    compileOnly "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    implementation "me.fzzyhmstrs:fzzy_config:${fzzy_config_version}"
+    runtimeOnly "net.fabricmc:fabric-language-kotlin:${fabric_language_kotlin_version}"
+
+    compileOnly "io.github.llamalad7:mixinextras-fabric:${mixinextras_version}"
+    annotationProcessor "io.github.llamalad7:mixinextras-fabric:${mixinextras_version}"
+}

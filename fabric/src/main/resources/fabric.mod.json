@@ -16,7 +16,7 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "xyz.blanchot.vectorx.VectorX"
+      "xyz.blanchot.vectorx.fabric.VectorXFabric"
     ],
     "client": [
       "xyz.blanchot.vectorx.client.VectorXClient"

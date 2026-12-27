@@ -2,9 +2,6 @@ package xyz.blanchot.vectorx;
 
 import me.fzzyhmstrs.fzzy_config.api.ConfigApiJava;
 import me.fzzyhmstrs.fzzy_config.api.RegisterType;
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.ModContainer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import xyz.blanchot.vectorx.compat.CompatibilityRegistry;
@@ -26,10 +23,10 @@ import xyz.blanchot.vectorx.kernel.DensityMapKernels;
 import xyz.blanchot.vectorx.kernel.DensitySelectKernels;
 import xyz.blanchot.vectorx.kernel.PackedBitsKernels;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
-public class VectorX implements ModInitializer {
+public final class VectorX {
 
     public static final String MOD_ID = "vectorx";
 
@@ -44,8 +41,15 @@ public class VectorX implements ModInitializer {
     public static final KernelHook<PackedBitsKernels> PACKED_BITS = new KernelHook<>(PackedBitsDispatcher.CONFIG_KEY, LOG);
     public static final KernelHook<CarverSkipKernels> CARVER_SKIP = new KernelHook<>(CarverSkipDispatcher.CONFIG_KEY, LOG);
 
-    @Override
-    public void onInitialize() {
+    private VectorX() {
+    }
+
+    /**
+     * Called once by the entry point of each loader.
+     *
+     * @param loadedModIds only queried when diagnostics are enabled
+     */
+    public static void init(Supplier<List<String>> loadedModIds) {
         VectorXFzzyConfig fzzyConfig = ConfigApiJava.registerAndLoadConfig(VectorXFzzyConfig::new, RegisterType.CLIENT);
         VectorXConfig config = fzzyConfig.toSnapshot();
 
@@ -72,11 +76,7 @@ public class VectorX implements ModInitializer {
         LOGGER.info(Diagnostics.oneLineSummary(dispatchers));
 
         if (config.diagnosticsEnabled()) {
-            List<String> loadedModIds = new ArrayList<>();
-            for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
-                loadedModIds.add(mod.getMetadata().getId());
-            }
-            LOGGER.info(Diagnostics.fullReport(config, dispatchers, VectorX.class.getClassLoader(), new CompatibilityRegistry(), loadedModIds));
+            LOGGER.info(Diagnostics.fullReport(config, dispatchers, VectorX.class.getClassLoader(), new CompatibilityRegistry(), loadedModIds.get()));
         }
     }
 }

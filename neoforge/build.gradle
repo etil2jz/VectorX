@@ -1,0 +1,39 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+repositories {
+    maven {
+        name = "KotlinLangForge"
+        url = "https://repo.nyon.dev/releases"
+        content { includeGroup "dev.nyon" }
+    }
+}
+
+neoForge {
+    version = project.neoforge_version
+
+    mods {
+        vectorx {
+            sourceSet sourceSets.main
+        }
+    }
+
+    runs {
+        configureEach {
+            jvmArgument "--add-modules=jdk.incubator.vector"
+        }
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument "--nogui"
+        }
+    }
+}
+
+dependencies {
+    implementation "me.fzzyhmstrs:fzzy_config:${fzzy_config_version}+neoforge"
+    runtimeOnly "dev.nyon:KotlinLangForge:${kotlin_lang_forge_version}"
+}
