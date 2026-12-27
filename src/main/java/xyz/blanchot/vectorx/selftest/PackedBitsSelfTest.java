@@ -22,8 +22,9 @@ public final class PackedBitsSelfTest {
             return Result.ok();
         } catch (SelfTestFailure e) {
             return Result.fail(e.getMessage());
-        } catch (RuntimeException e) {
-            return Result.fail("unexpected exception: " + e);
+        } catch (Throwable t) {
+            // Errors included: a Vector API mismatch only shows up as a LinkageError on the first kernel call.
+            return Result.fail("unexpected exception: " + t);
         }
     }
 
