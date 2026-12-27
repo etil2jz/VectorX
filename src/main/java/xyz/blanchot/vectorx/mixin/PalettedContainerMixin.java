@@ -9,7 +9,11 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import xyz.blanchot.vectorx.VectorX;
 import xyz.blanchot.vectorx.kernel.PackedBitsKernels;
 
-@Mixin(PalettedContainer.class)
+/**
+ * The priority is above the default because Mixin rejects the whole class, {@code unpack} included, when it injects into
+ * a method overwritten at the same priority, and Lithium overwrites {@code pack}.
+ */
+@Mixin(value = PalettedContainer.class, priority = 1100)
 public abstract class PalettedContainerMixin {
 
     @Redirect(method = "unpack", at = @At(value = "NEW", target = "(II[I)Lnet/minecraft/util/SimpleBitStorage;"))
