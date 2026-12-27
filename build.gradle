@@ -65,6 +65,7 @@ dependencies {
     testRuntimeOnly "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
     implementation "me.fzzyhmstrs:fzzy_config:${fzzy_config_version}"
+    runtimeOnly "net.fabricmc:fabric-language-kotlin:${fabric_language_kotlin_version}"
 
     compileOnly "io.github.llamalad7:mixinextras-fabric:${mixinextras_version}"
     annotationProcessor "io.github.llamalad7:mixinextras-fabric:${mixinextras_version}"
