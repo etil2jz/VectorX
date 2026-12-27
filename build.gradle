@@ -19,6 +19,8 @@ subprojects {
         maven {
             name = "FzzyMaven"
             url = "https://maven.fzzyhmstrs.me/"
+            // Declared before the repositories of the loader plugins, so it would otherwise be asked for everything.
+            content { includeGroup "me.fzzyhmstrs" }
         }
     }
 
