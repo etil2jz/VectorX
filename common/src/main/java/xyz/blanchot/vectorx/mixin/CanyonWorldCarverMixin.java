@@ -42,8 +42,9 @@ public abstract class CanyonWorldCarverMixin {
         }
         try {
             vectorx$vectorizedCarveEllipsoid(kernels, context, chunkPos, x, y, z, horizontalRadius, verticalRadius, output, widthFactorPerHeight);
-        } catch (Throwable t) {
-            VectorX.CARVER_SKIP.disable(t);
+        } catch (CanyonCarveGeometry.KernelFailure e) {
+            // Only the kernel is guarded: the output runs code from Minecraft and other mods, whose exceptions are not VectorX's to handle.
+            VectorX.CARVER_SKIP.disable(e.getCause());
             // Safe to replay from the start: carving a block twice only sets the same mask bit again.
             WorldCarver.carveEllipsoid(chunkPos, x, y, z, horizontalRadius, verticalRadius, output, skipChecker);
         }

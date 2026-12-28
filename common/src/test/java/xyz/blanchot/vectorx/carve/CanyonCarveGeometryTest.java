@@ -14,6 +14,8 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CanyonCarveGeometryTest {
@@ -104,8 +106,7 @@ class CanyonCarveGeometryTest {
 
     @Test
     void centeredScenarioActuallyCarvesSomething() {
-        ChunkPos chunkPos = new ChunkPos(0, 0);
-        Scenario s = Scenario.of(chunkPos, chunkPos.getMiddleBlockX(), 64.0, chunkPos.getMiddleBlockZ(), 4.0, 10.0, -64, 384, false, uniformWidthFactors(384));
+        Scenario s = centeredScenario();
 
         List<int[]> reference = runReference(s);
         assertFalse(reference.isEmpty(), "expected this centered scenario to carve at least one position");
@@ -153,6 +154,32 @@ class CanyonCarveGeometryTest {
 
         assertSamePositions(runReference(normal), runVectorized(normal, VECTOR), "normal");
         assertSamePositions(runReference(upgrading), runVectorized(upgrading, VECTOR), "upgrading");
+    }
+
+    @Test
+    void kernelFailureIsReportedAsSuch() {
+        Error failure = new NoSuchMethodError("boom");
+        CarverSkipKernels failing = (horizSum, y, verticalRadius, widthFactorPerHeight, minGenY, minY, maxY, output) -> {
+            throw failure;
+        };
+        assertSame(failure, assertThrows(CanyonCarveGeometry.KernelFailure.class, () -> runVectorized(centeredScenario(), failing)).getCause());
+    }
+
+    /** It comes from Minecraft or another mod: the hook must not mistake it for a failure of the kernel. */
+    @Test
+    void sinkExceptionPropagatesUnchanged() {
+        IllegalStateException foreign = new IllegalStateException("from another mod");
+        Scenario s = centeredScenario();
+        for (CarverSkipKernels kernel : List.of(SCALAR, VECTOR)) {
+            assertSame(foreign, assertThrows(IllegalStateException.class, () -> CanyonCarveGeometry.sweepVectorized(s.chunkPos, s.x, s.y, s.z, s.horizontalRadius, s.verticalRadius, s.outputMinY, s.outputMaxY, s.minGenY, s.widthFactorPerHeight, kernel, (xIndex, worldY, zIndex) -> {
+                throw foreign;
+            })));
+        }
+    }
+
+    private static Scenario centeredScenario() {
+        ChunkPos chunkPos = new ChunkPos(0, 0);
+        return Scenario.of(chunkPos, chunkPos.getMiddleBlockX(), 64.0, chunkPos.getMiddleBlockZ(), 4.0, 10.0, -64, 384, false, uniformWidthFactors(384));
     }
 
     private record Scenario(ChunkPos chunkPos, double x, double y, double z, double horizontalRadius,

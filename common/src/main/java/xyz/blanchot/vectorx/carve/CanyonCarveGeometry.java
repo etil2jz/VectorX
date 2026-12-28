@@ -11,6 +11,9 @@ public final class CanyonCarveGeometry {
     private CanyonCarveGeometry() {
     }
 
+    /**
+     * @throws KernelFailure if {@code skipKernel} throws; what {@code sink} throws is not caught
+     */
     public static void sweepVectorized(ChunkPos chunkPos, double x, double y, double z, double horizontalRadius, double verticalRadius, int outputMinY, int outputMaxY, int minGenY, float[] widthFactorPerHeight, CarverSkipKernels skipKernel, CarveSink sink) {
         double centerX = chunkPos.getMiddleBlockX();
         double centerZ = chunkPos.getMiddleBlockZ();
@@ -43,7 +46,11 @@ public final class CanyonCarveGeometry {
                     continue;
                 }
 
-                skipKernel.canyonSkipMask(horizSum, y, verticalRadius, widthFactorPerHeight, minGenY, minY, maxY, skipMask);
+                try {
+                    skipKernel.canyonSkipMask(horizSum, y, verticalRadius, widthFactorPerHeight, minGenY, minY, maxY, skipMask);
+                } catch (Throwable t) {
+                    throw new KernelFailure(t);
+                }
 
                 for (int worldY = maxY; worldY > minY; worldY--) {
                     if (!skipMask[worldY - minY - 1]) {
@@ -95,6 +102,13 @@ public final class CanyonCarveGeometry {
     private static boolean referenceShouldSkip(float[] widthFactorPerHeight, int minGenY, double xd, double yd, double zd, int worldY) {
         int yIndex = worldY - minGenY;
         return (xd * xd + zd * zd) * widthFactorPerHeight[yIndex - 1] + yd * yd / 6.0 >= 1.0;
+    }
+
+    /** Tells a failure of the kernel, given by {@link #getCause()}, from an exception thrown by Minecraft or another mod. */
+    public static final class KernelFailure extends RuntimeException {
+        private KernelFailure(Throwable cause) {
+            super(cause);
+        }
     }
 
     @FunctionalInterface
