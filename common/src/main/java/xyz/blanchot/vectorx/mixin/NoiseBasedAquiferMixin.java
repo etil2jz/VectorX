@@ -93,18 +93,21 @@ public abstract class NoiseBasedAquiferMixin {
         if (kernels == null) {
             return;
         }
+        AquiferSlab slab = this.vectorx$slab;
+        if (slab == null) {
+            slab = this.vectorx$slab = new AquiferSlab();
+        }
         try {
-            AquiferSlab slab = this.vectorx$slab;
-            if (slab == null) {
-                slab = this.vectorx$slab = new AquiferSlab();
-            }
-            if (slab.contains(blockX, blockY, blockZ) || this.vectorx$load(slab, kernels, blockX, blockY, blockZ)) {
-                cir.setReturnValue(this.vectorx$substance(slab, blockX, blockY, blockZ, density));
+            if (!slab.contains(blockX, blockY, blockZ) && !this.vectorx$load(slab, kernels, blockX, blockY, blockZ)) {
+                return;
             }
         } catch (Throwable t) {
             // Nothing to undo: the vanilla code computes the same block from the start.
             VectorX.AQUIFER.disable(t);
+            return;
         }
+        // Outside the try: this runs code from Minecraft and other mods, whose exceptions are not VectorX's to handle.
+        cir.setReturnValue(this.vectorx$substance(slab, blockX, blockY, blockZ, density));
     }
 
     /**
