@@ -31,7 +31,7 @@ floor, never the risk.**
 
 ## Features
 
-VectorX ships **eight kernels**, each independently toggleable and independently resolved at startup:
+VectorX ships **nine kernels**, each independently toggleable and independently resolved at startup:
 
 | Kernel                 | Vanilla target                           | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 |------------------------|------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -43,6 +43,7 @@ VectorX ships **eight kernels**, each independently toggleable and independently
 | `canyonCarverSkip`     | `CanyonWorldCarver` (via `WorldCarver`)  | Vectorizes the inner `worldY` sweep of `WorldCarver.carveEllipsoid`'s ellipsoid-membership test (a `public static` method on the `WorldCarver` interface since 26.3), for canyon carving only — bulk-computes the `>= 1.0` skip decision for a whole vertical column instead of one `shouldSkip` call per block. `CaveWorldCarver` is deliberately not covered (its skip test closes over `floorLevel`, an RNG-derived local from two call frames up that can't be reached without either fragile reflection or reimplementing the RNG-heavy tunnel loop, which risks silently desyncing generated terrain from vanilla for a given seed — a correctness bug the fail-open below can't catch, since it wouldn't throw). The surrounding bounds/traversal logic is a faithful reimplementation of `carveEllipsoid` itself, kept in a plain, Mixin-free class (`CanyonCarveGeometry`) so it can be differentially tested against an independent transliteration of the real method, in-process, without a running game. |
 | `perlinNoise`          | `PerlinNoise` / `SmearedPerlinNoise` (`addToVolume`) | Vectorizes the gradient noise that terrain density functions are built on: 19% of the CPU time of terrain generation before this kernel. The y axis is computed once per volume instead of once per column, the 8 corner gradients of a cell are packed into a single `int`, and each lane looks up its own. One octave over the usual 5x49x5 volume measured **4.5x-5.8x** faster than vanilla with AVX-512. Over the whole terrain step (biomes, noise, carvers, blocks), that is **12% less CPU time** with AVX-512 and 10% with AVX2, for bit-identical blocks. The scalar backend is also faster than vanilla here (8% over the same step), so this kernel helps even without the JVM flag. Columns of fewer than 4 samples are left to vanilla. |
 | `aquifer`              | `Aquifer$NoiseBasedAquifer` (`computeSubstance`) | Vectorizes the search for the 4 aquifer centers closest to a block, which decides where underground water and lava go. Vanilla compares 12 candidates per block with branches that the CPU cannot predict, although 12 blocks on top of each other share the same candidates: the kernel handles them together, one block per lane, and reproduces the order in which vanilla keeps centers at the same distance. The search measured **27x** faster than vanilla with AVX-512. Over the whole terrain step (biomes, noise, carvers, blocks) of the overworld, that is **11% less CPU time** with AVX-512, 10% with AVX2 and 9% with 128-bit vectors, on top of `perlinNoise`, for bit-identical blocks and fluid updates. The scalar backend saves 5%, even without the JVM flag. No effect in the nether, which has no aquifers. The random placement of the centers is left to vanilla. |
+| `biomeZoom`            | `CachedChunkBiomeResolver` (`fillWithQuery`) | Vectorizes the choice of the biome of each block near a biome border. Biomes are generated every 4 blocks, and a block takes the one of the closest of the 8 samples around it, once each has been moved by a random offset. Vanilla computes and compares 8 distances per block, although the 64 blocks of a cell share the same 8 samples: the kernel handles the cell at once, with vanilla's rounding. One cell measured **13x** faster than a transliteration of the vanilla code with AVX-512, and 6x with AVX2. Over the whole terrain step (biomes, noise, carvers, blocks) of the overworld, that is about **5% less CPU time** with both, on top of `perlinNoise` and `aquifer`, for identical biomes. The scalar backend saves 3%, even without the JVM flag; it is also the one used on CPUs with 128-bit vectors, where 2 `double` lanes are slower than scalar code. |
 
 Minecraft 26.3 rewrote the density-function pipeline: `PureTransformer.fillArray(double[], ContextProvider)` is gone,
 replaced by a compiled-sampler tree (`DensitySampler.sampleVolume(SamplerContext, DensityBuffer, DensityVolume)`), and
@@ -108,14 +109,15 @@ The Vector API is still an **incubating** module, so the JVM will not expose it 
 ```
 
 Add it to your JVM arguments (launcher profile, `user_jvm_args.txt`, or your server start script). **Without this flag
-VectorX still loads and works perfectly — it just runs every kernel on the scalar backend, where only `perlinNoise` and
-`aquifer` are faster than vanilla.** The startup log tells you which one you got:
+VectorX still loads and works perfectly — it just runs every kernel on the scalar backend, where only `perlinNoise`,
+`aquifer` and `biomeZoom` are faster than vanilla.** The startup log tells you which one you got:
 
 ```
-[vectorx] VectorX ready: 8/8 kernels on the vector backend
+[vectorx] VectorX ready: 9/9 kernels on the vector backend
 ```
 
-If that line says `0/8`, the flag is missing. Enable `diagnostics` in the config for the full report, including the
+If that line says `0/9`, the flag is missing. `8/9` is normal on a CPU with 128-bit vectors, such as most ARM ones:
+`biomeZoom` then picks the scalar backend, which is the faster one (measured on x86). Enable `diagnostics` in the config for the full report, including the
 exact reason each kernel fell back and the vector width actually selected.
 
 ## Configuration
@@ -135,6 +137,7 @@ the settings screen in-game via
 | `canyonCarverSkip`     | `auto`  | Same `auto` / `scalar` / `off` semantics.                                                                                             |
 | `perlinNoise`          | `auto`  | Same `auto` / `scalar` / `off` semantics.                                                                                             |
 | `aquifer`              | `auto`  | Same `auto` / `scalar` / `off` semantics.                                                                                             |
+| `biomeZoom`            | `auto`  | Same `auto` / `scalar` / `off` semantics.                                                                                             |
 | `selfTest`             | `true`  | Runs the scalar-vs-vector differential check at startup before trusting a vector backend. Leave this on.                              |
 | `diagnostics`          | `false` | Logs a full startup report: module resolution, per-kernel backend, fallback reason, vector species, and known mod interactions.       |
 

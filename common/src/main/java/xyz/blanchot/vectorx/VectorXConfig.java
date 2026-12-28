@@ -30,6 +30,7 @@ public final class VectorXConfig {
         modes.put("canyonCarverSkip", KernelMode.AUTO);
         modes.put("perlinNoise", KernelMode.AUTO);
         modes.put("aquifer", KernelMode.AUTO);
+        modes.put("biomeZoom", KernelMode.AUTO);
         return new VectorXConfig(false, true, false, modes);
     }
 

@@ -9,6 +9,7 @@ import xyz.blanchot.vectorx.config.VectorXFzzyConfig;
 import xyz.blanchot.vectorx.diag.Diagnostics;
 import xyz.blanchot.vectorx.diag.VectorXLog;
 import xyz.blanchot.vectorx.dispatch.AquiferDispatcher;
+import xyz.blanchot.vectorx.dispatch.BiomeZoomDispatcher;
 import xyz.blanchot.vectorx.dispatch.CarverSkipDispatcher;
 import xyz.blanchot.vectorx.dispatch.ClampDispatcher;
 import xyz.blanchot.vectorx.dispatch.DensityMapDispatcher;
@@ -19,6 +20,7 @@ import xyz.blanchot.vectorx.dispatch.PackedBitsDispatcher;
 import xyz.blanchot.vectorx.dispatch.PerlinNoiseDispatcher;
 import xyz.blanchot.vectorx.dispatch.SelectDispatcher;
 import xyz.blanchot.vectorx.kernel.AquiferKernels;
+import xyz.blanchot.vectorx.kernel.BiomeZoomKernels;
 import xyz.blanchot.vectorx.kernel.CarverSkipKernels;
 import xyz.blanchot.vectorx.kernel.ClampKernels;
 import xyz.blanchot.vectorx.kernel.DensityBinaryKernels;
@@ -46,6 +48,7 @@ public final class VectorX {
     public static final KernelHook<CarverSkipKernels> CARVER_SKIP = new KernelHook<>(CarverSkipDispatcher.CONFIG_KEY, LOG);
     public static final KernelHook<PerlinNoiseKernels> PERLIN_NOISE = new KernelHook<>(PerlinNoiseDispatcher.CONFIG_KEY, LOG);
     public static final KernelHook<AquiferKernels> AQUIFER = new KernelHook<>(AquiferDispatcher.CONFIG_KEY, LOG);
+    public static final KernelHook<BiomeZoomKernels> BIOME_ZOOM = new KernelHook<>(BiomeZoomDispatcher.CONFIG_KEY, LOG);
 
     private VectorX() {
     }
@@ -83,7 +86,10 @@ public final class VectorX {
         AquiferDispatcher aquiferDispatcher = new AquiferDispatcher(config, LOG);
         AQUIFER.activate(aquiferDispatcher.backend());
 
-        List<KernelDispatcher> dispatchers = List.of(densityMapDispatcher, clampDispatcher, minMaxDispatcher, selectDispatcher, packedBitsDispatcher, carverSkipDispatcher, perlinNoiseDispatcher, aquiferDispatcher);
+        BiomeZoomDispatcher biomeZoomDispatcher = new BiomeZoomDispatcher(config, LOG);
+        BIOME_ZOOM.activate(biomeZoomDispatcher.backend());
+
+        List<KernelDispatcher> dispatchers = List.of(densityMapDispatcher, clampDispatcher, minMaxDispatcher, selectDispatcher, packedBitsDispatcher, carverSkipDispatcher, perlinNoiseDispatcher, aquiferDispatcher, biomeZoomDispatcher);
 
         LOGGER.info(Diagnostics.oneLineSummary(dispatchers));
 

@@ -11,6 +11,7 @@ import xyz.blanchot.vectorx.VectorX;
 import xyz.blanchot.vectorx.VectorXConfig;
 import xyz.blanchot.vectorx.VectorXConfig.KernelMode;
 import xyz.blanchot.vectorx.dispatch.AquiferDispatcher;
+import xyz.blanchot.vectorx.dispatch.BiomeZoomDispatcher;
 import xyz.blanchot.vectorx.dispatch.CarverSkipDispatcher;
 import xyz.blanchot.vectorx.dispatch.ClampDispatcher;
 import xyz.blanchot.vectorx.dispatch.DensityMapDispatcher;
@@ -51,6 +52,9 @@ public class VectorXFzzyConfig extends Config {
     @Comment("Backend for the search of the closest aquifer centers, which decides where underground water and lava go. Same auto/scalar/off semantics as densityFunctionMap.")
     @RequiresAction(action = Action.RESTART)
     public ValidatedEnum<KernelMode> aquifer = new ValidatedEnum<>(KernelMode.AUTO, ValidatedEnum.WidgetType.POPUP);
+    @Comment("Backend for CachedChunkBiomeResolver, which picks the biome of each block near a biome border. Same auto/scalar/off semantics as densityFunctionMap.")
+    @RequiresAction(action = Action.RESTART)
+    public ValidatedEnum<KernelMode> biomeZoom = new ValidatedEnum<>(KernelMode.AUTO, ValidatedEnum.WidgetType.POPUP);
     @Comment("Run the scalar-vs-vector differential self-test at startup before trusting a kernel's vector backend. Leave this on unless you have a specific reason not to.")
     @RequiresAction(action = Action.RESTART)
     public ValidatedBoolean selfTest = new ValidatedBoolean(true);
@@ -71,6 +75,7 @@ public class VectorXFzzyConfig extends Config {
         modes.put(CarverSkipDispatcher.CONFIG_KEY, canyonCarverSkip.get());
         modes.put(PerlinNoiseDispatcher.CONFIG_KEY, perlinNoise.get());
         modes.put(AquiferDispatcher.CONFIG_KEY, aquifer.get());
+        modes.put(BiomeZoomDispatcher.CONFIG_KEY, biomeZoom.get());
         return VectorXConfig.of(backendForcedScalar.get(), selfTest.get(), diagnostics.get(), modes);
     }
 }
