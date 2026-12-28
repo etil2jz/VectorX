@@ -5,6 +5,7 @@ import xyz.blanchot.vectorx.kernel.DensityBinaryKernels;
 import xyz.blanchot.vectorx.kernel.DensityMapKernels;
 import xyz.blanchot.vectorx.kernel.DensitySelectKernels;
 import xyz.blanchot.vectorx.kernel.PackedBitsKernels;
+import xyz.blanchot.vectorx.kernel.scalar.ScalarAquiferKernels;
 import xyz.blanchot.vectorx.kernel.scalar.ScalarCarverSkipKernels;
 import xyz.blanchot.vectorx.kernel.scalar.ScalarClampKernels;
 import xyz.blanchot.vectorx.kernel.scalar.ScalarDensityBinaryKernels;
@@ -57,6 +58,13 @@ class SelfTestErrorTest {
     @Test
     void perlinNoise() {
         assertFalse(PerlinNoiseSelfTest.run(ScalarPerlinNoiseKernels.INSTANCE, (values, perms, grid, amplitude) -> {
+            throw new NoSuchMethodError("boom");
+        }).passed());
+    }
+
+    @Test
+    void aquifer() {
+        assertFalse(AquiferSelfTest.run(ScalarAquiferKernels.INSTANCE, (horizontalSqr, centerY, minBlockY, output) -> {
             throw new NoSuchMethodError("boom");
         }).passed());
     }

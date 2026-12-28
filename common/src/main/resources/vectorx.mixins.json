@@ -9,6 +9,7 @@
     "DensityBufferAccessor",
     "GradientNoiseAccessor",
     "LerpFunctionSamplerMixin",
+    "NoiseBasedAquiferMixin",
     "PalettedContainerMixin",
     "PerlinNoiseMixin",
     "RangeChoiceFunctionConstSamplerMixin",

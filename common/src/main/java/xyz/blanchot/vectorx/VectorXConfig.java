@@ -29,6 +29,7 @@ public final class VectorXConfig {
         modes.put("densityFunctionSelect", KernelMode.AUTO);
         modes.put("canyonCarverSkip", KernelMode.AUTO);
         modes.put("perlinNoise", KernelMode.AUTO);
+        modes.put("aquifer", KernelMode.AUTO);
         return new VectorXConfig(false, true, false, modes);
     }
 

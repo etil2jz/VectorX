@@ -23,6 +23,9 @@ public final class CompatibilityRegistry {
         // Overwrites PerlinNoise.addToVolume and SmearedPerlinNoise.addToVolume.
         knownConflicts.put("c2me-opts-math", List.of("perlinNoise"));
         knownConflicts.put("c2me_opts_math", List.of("perlinNoise"));
+        // Overwrites NoiseBasedAquifer.computeSubstance without the call that the hook is attached to.
+        knownConflicts.put("c2me-opts-worldgen-vanilla", List.of("aquifer"));
+        knownConflicts.put("c2me_opts_worldgen_vanilla", List.of("aquifer"));
     }
 
     public Optional<List<String>> conflictingKernels(String modId) {
