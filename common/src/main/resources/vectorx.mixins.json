@@ -4,6 +4,11 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "BinaryFunctionMinMaxMixin",
+    "BiomeParameterListMixin",
+    "BiomeTreeLeafMixin",
+    "BiomeTreeMixin",
+    "BiomeTreeNodeMixin",
+    "BiomeTreeSubTreeMixin",
     "CachedChunkBiomeResolverMixin",
     "CanyonWorldCarverMixin",
     "ClampFunctionSamplerMixin",

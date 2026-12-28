@@ -26,6 +26,11 @@ public final class CompatibilityRegistry {
         // Overwrites NoiseBasedAquifer.computeSubstance without the call that the hook is attached to.
         knownConflicts.put("c2me-opts-worldgen-vanilla", List.of("aquifer"));
         knownConflicts.put("c2me_opts_worldgen_vanilla", List.of("aquifer"));
+        // Wraps the biome search of Climate.ParameterList with native code, without calling the original.
+        knownConflicts.put("c2me-opts-natives-math", List.of("biomeSearch"));
+        knownConflicts.put("c2me_opts_natives_math", List.of("biomeSearch"));
+        // Searches its own trees with its own metric, which the hook leaves to vanilla.
+        knownConflicts.put("terrablender", List.of("biomeSearch"));
     }
 
     public Optional<List<String>> conflictingKernels(String modId) {

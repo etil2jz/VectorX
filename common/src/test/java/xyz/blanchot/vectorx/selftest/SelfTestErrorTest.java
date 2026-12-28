@@ -6,6 +6,7 @@ import xyz.blanchot.vectorx.kernel.DensityMapKernels;
 import xyz.blanchot.vectorx.kernel.DensitySelectKernels;
 import xyz.blanchot.vectorx.kernel.PackedBitsKernels;
 import xyz.blanchot.vectorx.kernel.scalar.ScalarAquiferKernels;
+import xyz.blanchot.vectorx.kernel.scalar.ScalarBiomeSearchKernels;
 import xyz.blanchot.vectorx.kernel.scalar.ScalarBiomeZoomKernels;
 import xyz.blanchot.vectorx.kernel.scalar.ScalarCarverSkipKernels;
 import xyz.blanchot.vectorx.kernel.scalar.ScalarClampKernels;
@@ -73,6 +74,13 @@ class SelfTestErrorTest {
     @Test
     void biomeZoom() {
         assertFalse(BiomeZoomSelfTest.run(ScalarBiomeZoomKernels.INSTANCE, (offsets, output) -> {
+            throw new NoSuchMethodError("boom");
+        }).passed());
+    }
+
+    @Test
+    void biomeSearch() {
+        assertFalse(BiomeSearchSelfTest.run(ScalarBiomeSearchKernels.INSTANCE, (tree, target, candidate) -> {
             throw new NoSuchMethodError("boom");
         }).passed());
     }

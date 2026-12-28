@@ -31,6 +31,7 @@ public final class VectorXConfig {
         modes.put("perlinNoise", KernelMode.AUTO);
         modes.put("aquifer", KernelMode.AUTO);
         modes.put("biomeZoom", KernelMode.AUTO);
+        modes.put("biomeSearch", KernelMode.AUTO);
         return new VectorXConfig(false, true, false, modes);
     }
 
