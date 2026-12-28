@@ -2,8 +2,9 @@ package xyz.blanchot.vectorx.childjvm;
 
 import xyz.blanchot.vectorx.VectorXConfig;
 import xyz.blanchot.vectorx.diag.VectorXLog;
-import xyz.blanchot.vectorx.dispatch.PackedBitsDispatcher;
-import xyz.blanchot.vectorx.kernel.PackedBitsKernels;
+import xyz.blanchot.vectorx.dispatch.MinMaxDispatcher;
+import xyz.blanchot.vectorx.kernel.DensityBinaryKernels;
+import xyz.blanchot.vectorx.kernel.DensityBinaryOp;
 
 import java.util.Arrays;
 
@@ -14,15 +15,12 @@ public final class ChildJvmProbeMain {
 
     static void main() {
         VectorXConfig config = VectorXConfig.defaults();
-        PackedBitsDispatcher dispatcher = new PackedBitsDispatcher(config, VectorXLog.console());
+        MinMaxDispatcher dispatcher = new MinMaxDispatcher(config, VectorXLog.console());
         System.out.println("backend=" + (dispatcher.isVector() ? "vector" : "scalar"));
 
-        PackedBitsKernels kernels = dispatcher.backend();
-        int[] values = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
-        long[] packed = new long[4];
-        kernels.pack(values, 4, values.length, packed);
-        int[] roundTrip = new int[values.length];
-        kernels.unpack(packed, 4, values.length, roundTrip);
-        System.out.println("roundTrip=" + Arrays.equals(values, roundTrip));
+        DensityBinaryKernels kernels = dispatcher.backend();
+        float[] values = {1.0F, 5.0F, -2.0F, 3.0F};
+        kernels.applyConst(values, values.length, DensityBinaryOp.MIN, 3.0F);
+        System.out.println("correct=" + Arrays.equals(new float[]{1.0F, 3.0F, -2.0F, 3.0F}, values));
     }
 }

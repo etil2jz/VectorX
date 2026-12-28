@@ -46,6 +46,6 @@ class ChildJvmScalarPathTest {
 
         assertEquals(0, exitCode, "child JVM exited abnormally, output was:\n" + output);
         assertTrue(output.contains("backend=scalar"), "expected the scalar backend without --add-modules, got:\n" + output);
-        assertTrue(output.contains("roundTrip=true"), "expected a correct scalar kernel result, got:\n" + output);
+        assertTrue(output.contains("correct=true"), "expected a correct scalar kernel result, got:\n" + output);
     }
 }

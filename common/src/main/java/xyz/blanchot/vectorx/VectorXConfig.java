@@ -22,12 +22,8 @@ public final class VectorXConfig {
 
     public static VectorXConfig defaults() {
         Map<String, KernelMode> modes = new LinkedHashMap<>();
-        modes.put("densityFunctionMap", KernelMode.AUTO);
-        modes.put("densityFunctionClamp", KernelMode.AUTO);
-        modes.put("packedStorageUnpack", KernelMode.AUTO);
         modes.put("densityFunctionMinMax", KernelMode.AUTO);
         modes.put("densityFunctionSelect", KernelMode.AUTO);
-        modes.put("canyonCarverSkip", KernelMode.AUTO);
         modes.put("perlinNoise", KernelMode.AUTO);
         modes.put("aquifer", KernelMode.AUTO);
         modes.put("biomeZoom", KernelMode.AUTO);

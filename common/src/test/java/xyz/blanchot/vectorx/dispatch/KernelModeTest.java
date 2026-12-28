@@ -19,12 +19,8 @@ class KernelModeTest {
 
     static Stream<Arguments> dispatchers() {
         return Stream.of(
-                dispatcher(DensityMapDispatcher.CONFIG_KEY, DensityMapDispatcher::new),
-                dispatcher(ClampDispatcher.CONFIG_KEY, ClampDispatcher::new),
                 dispatcher(MinMaxDispatcher.CONFIG_KEY, MinMaxDispatcher::new),
-                dispatcher(SelectDispatcher.CONFIG_KEY, SelectDispatcher::new),
-                dispatcher(PackedBitsDispatcher.CONFIG_KEY, PackedBitsDispatcher::new),
-                dispatcher(CarverSkipDispatcher.CONFIG_KEY, CarverSkipDispatcher::new));
+                dispatcher(SelectDispatcher.CONFIG_KEY, SelectDispatcher::new));
     }
 
     private static Arguments dispatcher(String configKey, BiFunction<VectorXConfig, VectorXLog, KernelDispatcher> factory) {

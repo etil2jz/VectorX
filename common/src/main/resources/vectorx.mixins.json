@@ -10,19 +10,14 @@
     "BiomeTreeNodeMixin",
     "BiomeTreeSubTreeMixin",
     "CachedChunkBiomeResolverMixin",
-    "CanyonWorldCarverMixin",
-    "ClampFunctionSamplerMixin",
     "DensityBufferAccessor",
     "GradientNoiseAccessor",
     "LerpFunctionSamplerMixin",
     "NoiseBasedAquiferMixin",
-    "PalettedContainerMixin",
     "PerlinNoiseMixin",
     "RangeChoiceFunctionConstSamplerMixin",
     "RangeChoiceFunctionSamplerMixin",
-    "SimpleBitStorageMixin",
-    "SmearedPerlinNoiseMixin",
-    "UnaryFunctionSamplerMixin"
+    "SmearedPerlinNoiseMixin"
   ],
   "injectors": {
     "defaultRequire": 0

@@ -11,12 +11,7 @@ public final class CompatibilityRegistry {
     private final Map<String, List<String>> knownConflicts = new HashMap<>();
 
     public CompatibilityRegistry() {
-        knownConflicts.put("lithium", List.of("packedStorageUnpack"));
-        List<String> c2meDensityFunctionCompiler = List.of(
-                "densityFunctionMap",
-                "densityFunctionClamp",
-                "densityFunctionMinMax",
-                "densityFunctionSelect");
+        List<String> c2meDensityFunctionCompiler = List.of("densityFunctionMinMax", "densityFunctionSelect");
         knownConflicts.put("c2me-opts-dfc", c2meDensityFunctionCompiler);
         // Same module on NeoForge, which does not allow hyphens in mod ids.
         knownConflicts.put("c2me_opts_dfc", c2meDensityFunctionCompiler);
