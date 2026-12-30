@@ -42,6 +42,16 @@ VectorX ships **six kernels**, each independently toggleable and independently r
 | `biomeZoom`            | `CachedChunkBiomeResolver` (`fillWithQuery`) | Vectorizes the choice of the biome of each block near a biome border. Biomes are generated every 4 blocks, and a block takes the one of the closest of the 8 samples around it, once each has been moved by a random offset. Vanilla computes and compares 8 distances per block, although the 64 blocks of a cell share the same 8 samples: the kernel handles the cell at once, with vanilla's rounding. One cell measured **13x** faster than a transliteration of the vanilla code with AVX-512, and 6x with AVX2. Over the whole terrain step (biomes, noise, carvers, blocks) of the overworld, that is about **5% less CPU time** with both, on top of `perlinNoise` and `aquifer`, for identical biomes. The scalar backend saves 3%, even without the JVM flag; it is also the one used on CPUs with 128-bit vectors, where 2 `double` lanes are slower than scalar code. |
 | `biomeSearch`          | `Climate$RTree` (`search`)               | Vectorizes the search for the biome whose climate is the closest to the one of a position, which takes most of the time of biome generation. Vanilla walks a tree of 7,595 overworld entries and computes one distance at a time, over 7 axes, through objects scattered in memory: the kernel stores the tree in flat arrays and compares a position with all the children of a node at once, one child per lane. A search of the game measured **4x** faster than a transliteration of the vanilla code with AVX-512, and 3x with AVX2. Biome generation takes **64% less CPU time** with AVX-512 and 57% with AVX2: over the whole terrain step (biomes, noise, carvers, blocks) of the overworld, that is about **6% less CPU time** with both, on top of the other kernels, for identical biomes. The scalar backend saves 3%, even without the JVM flag, by testing first the axes that rule out the most biomes; it is also the one used on CPUs with 128-bit vectors, where the vector one is no faster. It starts from the same previous result as vanilla, since this decides between biomes at the same distance. The nether, which only has 5 biomes, is left to vanilla. |
 
+One more optimization, `materialRules`, is not a kernel: it needs neither vectors nor the JVM flag. To choose the material
+of a block (stone, deepslate, dirt, ore veins...), vanilla tries every rule of the dimension in order, although most cannot
+apply: the rules of the surface deep underground, those of bedrock far from it, or those of biomes that the chunk does not
+have. VectorX reads the structure of the rules once per chunk to know the heights, the depths below a floor and the ore vein
+densities where each one can apply, and only tries those. The rules that remain are still run by Minecraft, including those
+that data packs change, and rules of a type that a mod adds are always tried. Over the whole terrain step (biomes, noise,
+carvers, blocks), on top of the kernels, that is **25% less CPU time** in the overworld with AVX-512 and 22% with AVX2, 34%
+in amplified worlds and 36% in the nether, for bit-identical blocks and fluid updates. Without the JVM flag, it is still 20%
+less in the overworld. The end has too few rules to gain anything.
+
 Minecraft 26.3 rewrote the density-function pipeline: `PureTransformer.fillArray(double[], ContextProvider)` is gone,
 replaced by a compiled-sampler tree (`DensitySampler.sampleVolume(SamplerContext, DensityBuffer, DensityVolume)`), and
 the whole pipeline moved from `double` to `float` — so VectorX's density kernels are `float`-based, which also doubles
@@ -107,7 +117,7 @@ The Vector API is still an **incubating** module, so the JVM will not expose it 
 
 Add it to your JVM arguments (launcher profile, `user_jvm_args.txt`, or your server start script). **Without this flag
 VectorX still loads and works perfectly — it just runs every kernel on the scalar backend, where only `perlinNoise`,
-`aquifer`, `biomeZoom` and `biomeSearch` are faster than vanilla.** The startup log tells you which one you got:
+`aquifer`, `biomeZoom` and `biomeSearch` are faster than vanilla. `materialRules` does not depend on it.** The startup log tells you which one you got:
 
 ```
 [vectorx] VectorX ready: 6/6 kernels on the vector backend
@@ -132,6 +142,7 @@ the settings screen in-game via
 | `aquifer`              | `auto`  | Same `auto` / `scalar` / `off` semantics.                                                                                             |
 | `biomeZoom`            | `auto`  | Same `auto` / `scalar` / `off` semantics.                                                                                             |
 | `biomeSearch`          | `auto`  | Same `auto` / `scalar` / `off` semantics.                                                                                             |
+| `materialRules`        | `true`  | `false` = run vanilla code. A plain switch, since it has no vector version: `backendForcedScalar` has no effect on it.                 |
 | `selfTest`             | `true`  | Runs the scalar-vs-vector differential check at startup before trusting a vector backend. Leave this on.                              |
 | `diagnostics`          | `false` | Logs a full startup report: module resolution, per-kernel backend, fallback reason, vector species, and known mod interactions.       |
 
@@ -148,7 +159,7 @@ data.
 ```
 
 Overrides everything except `off` and pins all kernels to scalar. Useful for A/B testing, or as a zero-config kill switch
-when you can't reach the config file (e.g. on a hosted server panel).
+when you can't reach the config file (e.g. on a hosted server panel). It does not turn `materialRules` off.
 
 ## Compatibility
 
@@ -157,7 +168,7 @@ when you can't reach the config file (e.g. on a hosted server panel).
 | **Lithium**                                | Compatible: no known conflict with the kernels above. The released 0.27.1 build was run alongside VectorX 0.2.1 on NeoForge 26.4.1: every VectorX Mixin applied. |
 | **Sodium / Iris / rendering mods**         | Unaffected — VectorX touches no rendering code.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | **C2ME**                                   | Partially inert, not broken. C2ME's `c2me-opts-dfc` module (Density Function Compiler, config key `vanillaWorldGenOptimizations.useDensityFunctionCompiler`, **default `true`**) compiles density functions to JVM bytecode and swaps the results in from `MixinNoiseConfig#postCreate` (`@Inject` at `<init>` RETURN), replacing the entire `NoiseRouter` — `temperature`, `vegetation`, `continents`, `erosion`, `depth`, `ridges`, `preliminary_surface_level`, **`final_density`** — plus the `AquiferSampler.Config` noises, the ore-vein samplers and the biome `MultiNoiseSampler`, once per `NoiseConfig`. C2ME folds the `DensityFunction` nodes into its own AST before `compileSampler` ever runs, so the sampler classes VectorX injects into are never even constructed for a compiled router. Net effect: `densityFunctionMinMax` and `densityFunctionSelect` have no effect while C2ME's DFC is active (its default). Verified by reading `c2me-opts-dfc`'s actual source on the `RelativityMC/C2ME-fabric` `dev/26.3.0` branch — the branch matching this project's targeted Minecraft version. Users who want VectorX's density vectorization active alongside C2ME can turn off `vanillaWorldGenOptimizations.useDensityFunctionCompiler` in C2ME's config; conversely, C2ME's DFC is a strict superset optimization (whole-tree bytecode compilation) so leaving it on and letting VectorX's `densityFunction*` hooks go inert costs nothing but a config flag's worth of clarity. On NeoForge the module is named `c2me_opts_dfc`, and is present in the 26.4.1 build (checked in 0.4.2-alpha.0.118). Separately, `c2me-opts-math` `@Overwrite`s `addToVolume` in both Perlin noise classes with its own optimized loop, at a higher Mixin priority than VectorX (read on the `dev/26.4.1` branch). An overwrite declared the same way was tested against VectorX: nothing crashes, `perlinNoise` still applies on top of it, and the terrain is unchanged. The two loops have not been benchmarked against each other; set `perlinNoise` to `off` to use C2ME's. `c2me-opts-worldgen-vanilla` also `@Overwrite`s `NoiseBasedAquifer.computeSubstance` with its own branchless search (same branch), without the call that the `aquifer` hook is attached to: the hook is then inert and C2ME's version runs. This was tested with an overwrite declared the same way, not with C2ME itself. `c2me-opts-natives-math` wraps `Climate.ParameterList`'s biome search with native code and never calls the original, so `biomeSearch` is inert while its native acceleration is enabled (its default; read on the same branch). |
-| **TerraBlender**                           | Compatible, but `biomeSearch` is inert in the dimensions that TerraBlender manages: it searches its own trees, one per region, with its own distance metric, and the hook only takes the searches that use vanilla's. Read on the `26.4.1` branch, not run. |
+| **TerraBlender**                           | Compatible, but `biomeSearch` is inert in the dimensions that TerraBlender manages: it searches its own trees, one per region, with its own distance metric, and the hook only takes the searches that use vanilla's. `materialRules` is inert too in the dimensions where a mod adds rules through TerraBlender, which puts them all behind a rule of its own type. Read on the `26.4.1` branch, not run. |
 | **FerriteCore, Krypton, ModernFix**        | No known interaction.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 Absence from the registry means *"no known conflict"*, not *"verified compatible"*. No entry is added without reading
@@ -198,6 +209,7 @@ mixin/           the Minecraft hooks, each with a vanilla fallback
 noise/           what the Perlin noise hooks share
 aquifer/         what the aquifer hook keeps between two blocks
 biome/           what the biome search hook reads from the vanilla tree
+material/        what tells which material rules can apply to a block
 config/          Fzzy Config adapter (the only class aware of TOML/GUI)
 diag/            one-line summary + optional full startup report
 compat/          informational registry of known mod interactions

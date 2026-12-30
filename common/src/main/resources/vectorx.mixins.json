@@ -10,11 +10,13 @@
     "BiomeTreeNodeMixin",
     "BiomeTreeSubTreeMixin",
     "CachedChunkBiomeResolverMixin",
+    "ChunkTerrainBuilderMixin",
     "DensityBufferAccessor",
     "GradientNoiseAccessor",
     "LerpFunctionSamplerMixin",
     "NoiseBasedAquiferMixin",
     "PerlinNoiseMixin",
+    "PrefillableDensityGetterMixin",
     "RangeChoiceFunctionConstSamplerMixin",
     "RangeChoiceFunctionSamplerMixin",
     "SmearedPerlinNoiseMixin"

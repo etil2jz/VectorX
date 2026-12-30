@@ -24,8 +24,8 @@ public final class CompatibilityRegistry {
         // Wraps the biome search of Climate.ParameterList with native code, without calling the original.
         knownConflicts.put("c2me-opts-natives-math", List.of("biomeSearch"));
         knownConflicts.put("c2me_opts_natives_math", List.of("biomeSearch"));
-        // Searches its own trees with its own metric, which the hook leaves to vanilla.
-        knownConflicts.put("terrablender", List.of("biomeSearch"));
+        // Searches its own trees with its own metric, and puts all material rules behind its own type of rule: both are left alone.
+        knownConflicts.put("terrablender", List.of("biomeSearch", "materialRules"));
     }
 
     public Optional<List<String>> conflictingKernels(String modId) {

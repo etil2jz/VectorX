@@ -22,6 +22,8 @@ import xyz.blanchot.vectorx.kernel.BiomeZoomKernels;
 import xyz.blanchot.vectorx.kernel.DensityBinaryKernels;
 import xyz.blanchot.vectorx.kernel.DensitySelectKernels;
 import xyz.blanchot.vectorx.kernel.PerlinNoiseKernels;
+import xyz.blanchot.vectorx.material.RulePlan;
+import xyz.blanchot.vectorx.material.RulePlanner;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -40,6 +42,7 @@ public final class VectorX {
     public static final KernelHook<AquiferKernels> AQUIFER = new KernelHook<>(AquiferDispatcher.CONFIG_KEY, LOG);
     public static final KernelHook<BiomeZoomKernels> BIOME_ZOOM = new KernelHook<>(BiomeZoomDispatcher.CONFIG_KEY, LOG);
     public static final KernelHook<BiomeSearchKernels> BIOME_SEARCH = new KernelHook<>(BiomeSearchDispatcher.CONFIG_KEY, LOG);
+    public static final KernelHook<RulePlanner> MATERIAL_RULES = new KernelHook<>(RulePlanner.CONFIG_KEY, LOG);
 
     private VectorX() {
     }
@@ -70,6 +73,10 @@ public final class VectorX {
 
         BiomeSearchDispatcher biomeSearchDispatcher = new BiomeSearchDispatcher(config, LOG);
         BIOME_SEARCH.activate(biomeSearchDispatcher.backend());
+
+        if (config.materialRulesEnabled()) {
+            MATERIAL_RULES.activate(RulePlan::of);
+        }
 
         List<KernelDispatcher> dispatchers = List.of(minMaxDispatcher, selectDispatcher, perlinNoiseDispatcher, aquiferDispatcher, biomeZoomDispatcher, biomeSearchDispatcher);
 
