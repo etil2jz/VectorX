@@ -35,6 +35,9 @@ public final class Diagnostics {
             appendKernelLine(sb, dispatcher.configKey(), dispatcher.isVector(), dispatcher.disableReason(), dispatcher.backend());
         }
 
+        sb.append("  material rules: ").append(config.materialRulesEnabled() ? "optimized" : "vanilla").append('\n');
+        sb.append("  geodes: ").append(config.geodesEnabled() ? "optimized" : "vanilla").append('\n');
+
         sb.append("  known compatibility entries: ").append(registry.knownConflicts().size()).append('\n');
         for (String modId : loadedModIds) {
             registry.conflictingKernels(modId).ifPresent(kernels -> sb.append("  potential conflict: mod ").append(modId).append(" is known to transform the ").append(String.join(", ", kernels)).append(kernels.size() == 1 ? " hook\n" : " hooks\n"));

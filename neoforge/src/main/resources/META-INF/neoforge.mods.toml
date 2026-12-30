@@ -10,7 +10,7 @@ displayName = "VectorX"
 authors = "etil2jz"
 displayURL = "https://github.com/etil2jz/VectorX"
 logoFile = "assets/vectorx/icon.png"
-description = "Conservative optimizations using the Java Vector API to vectorize specific Minecraft hot paths, with a mandatory scalar fallback."
+description = "Vectorizes specific Minecraft hot paths to make them faster"
 
 [[mixins]]
 config = "vectorx.mixins.json"

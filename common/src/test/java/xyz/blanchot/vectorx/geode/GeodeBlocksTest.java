@@ -1,0 +1,131 @@
+package xyz.blanchot.vectorx.geode;
+
+import com.mojang.datafixers.util.Pair;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
+import net.minecraft.world.level.levelgen.WorldgenRandom;
+import net.minecraft.world.level.levelgen.synth.NormalNoise;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Random;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class GeodeBlocksTest {
+
+    private static final int WORLD_LIMIT = 29_999_000;
+
+    @Test
+    void findsTheBlocksOfVanillaGeodes() {
+        Random random = new Random(1);
+        int kept = 0;
+        int found = 0;
+        for (int i = 0; i < 60; i++) {
+            NormalNoise noise = noise(random.nextLong());
+            BlockPos origin = randomOrigin(random, i % 3 == 0 ? WORLD_LIMIT : 100_000);
+            int centerCount = 3 + random.nextInt(2);
+            List<Pair<BlockPos, Integer>> centers = new ArrayList<>();
+            for (int j = 0; j < centerCount; j++) {
+                centers.add(Pair.of(origin.offset(4 + random.nextInt(3), 4 + random.nextInt(3), 4 + random.nextInt(3)), 1 + random.nextInt(2)));
+            }
+            double outerLayer = 1.0 / Math.sqrt(4.2 + centerCount / 6.0);
+            List<BlockPos> expected = vanilla(origin.offset(-16, -16, -16), origin.offset(16, 16, 16), centers, noise, 0.05, outerLayer);
+            List<BlockPos> actual = found(origin.offset(-16, -16, -16), origin.offset(16, 16, 16), centers, noise, 0.05, outerLayer);
+            assertKeeps(expected, actual);
+            kept += expected.size();
+            found += actual.size();
+        }
+        assertTrue(kept > 0);
+        // the margin shouldn't let many more blocks through
+        assertTrue(found - kept <= kept / 100, found + " blocks found for " + kept);
+    }
+
+    @Test
+    void findsTheBlocksOfUnusualGeodes() {
+        Random random = new Random(2);
+        for (int i = 0; i < 400; i++) {
+            NormalNoise noise = noise(random.nextLong());
+            BlockPos origin = randomOrigin(random, 100_000);
+            BlockPos from = origin.offset(random.nextInt(41) - 20, random.nextInt(41) - 20, random.nextInt(41) - 20);
+            BlockPos to = origin.offset(random.nextInt(41) - 20, random.nextInt(41) - 20, random.nextInt(41) - 20);
+            List<Pair<BlockPos, Integer>> centers = new ArrayList<>();
+            int centerCount = random.nextInt(21);
+            for (int j = 0; j < centerCount; j++) {
+                // without an offset, the sum of the center itself is infinite
+                centers.add(Pair.of(origin.offset(random.nextInt(21), random.nextInt(21), random.nextInt(21)), random.nextInt(11)));
+            }
+            double noiseMultiplier = random.nextInt(4) == 0 ? 0.0 : random.nextDouble();
+            double outerLayer = random.nextInt(20) == 0 ? Double.NaN : random.nextDouble() * 2.0;
+            assertKeeps(
+                    vanilla(from, to, centers, noise, noiseMultiplier, outerLayer),
+                    found(from, to, centers, noise, noiseMultiplier, outerLayer));
+        }
+    }
+
+    @Test
+    void visitsBlocksInVanillaOrder() {
+        BlockPos from = new BlockPos(3, -7, 11);
+        BlockPos to = new BlockPos(-2, 1, 4);
+        List<BlockPos> all = copy(BlockPos.betweenClosed(from, to));
+
+        assertEquals(all, found(from, to, List.of(), noise(3), 0.0, -1.0));
+        assertEquals(List.of(), found(from, to, List.of(), noise(3), 0.0, 1.0));
+    }
+
+    @Test
+    void leavesHugeBoxesToVanilla() {
+        BlockPos from = new BlockPos(0, 0, 0);
+        assertNull(GeodeBlocks.find(from, new BlockPos(63, 63, 64), List.of(), noise(4), 0.05, 0.5));
+        assertNotNull(GeodeBlocks.find(from, new BlockPos(63, 63, 63), List.of(), noise(4), 0.05, 0.5));
+        // the product overflows to 0 as an int
+        assertNull(GeodeBlocks.find(from, new BlockPos(65535, 65535, 65535), List.of(), noise(4), 0.05, 0.5));
+        assertNull(GeodeBlocks.find(new BlockPos(Integer.MIN_VALUE, 0, 0), new BlockPos(Integer.MAX_VALUE, 0, 0), List.of(), noise(4), 0.05, 0.5));
+    }
+
+    private static void assertKeeps(List<BlockPos> expected, List<BlockPos> actual) {
+        List<BlockPos> kept = new ArrayList<>(actual);
+        kept.retainAll(new HashSet<>(expected));
+        assertEquals(expected, kept);
+    }
+
+    // The loop of GeodeFeature.place.
+    private static List<BlockPos> vanilla(BlockPos from, BlockPos to, List<Pair<BlockPos, Integer>> centers, NormalNoise noise, double noiseMultiplier, double outerLayer) {
+        List<BlockPos> blocks = new ArrayList<>();
+        for (BlockPos block : BlockPos.betweenClosed(from, to)) {
+            double noiseOffset = noise.getValue(block.getX(), block.getY(), block.getZ()) * noiseMultiplier;
+            double sum = 0.0;
+            for (Pair<BlockPos, Integer> center : centers) {
+                sum += Mth.invSqrt(block.distSqr(center.getFirst()) + center.getSecond().intValue()) + noiseOffset;
+            }
+            if (!(sum < outerLayer)) {
+                blocks.add(block.immutable());
+            }
+        }
+        return blocks;
+    }
+
+    private static List<BlockPos> found(BlockPos from, BlockPos to, List<Pair<BlockPos, Integer>> centers, NormalNoise noise, double noiseMultiplier, double outerLayer) {
+        return copy(GeodeBlocks.find(from, to, centers, noise, noiseMultiplier, outerLayer));
+    }
+
+    private static List<BlockPos> copy(Iterable<BlockPos> blocks) {
+        List<BlockPos> copy = new ArrayList<>();
+        blocks.forEach(block -> copy.add(block.immutable()));
+        return copy;
+    }
+
+    private static BlockPos randomOrigin(Random random, int limit) {
+        return new BlockPos(random.nextInt(2 * limit) - limit, random.nextInt(90) - 60, random.nextInt(2 * limit) - limit);
+    }
+
+    private static NormalNoise noise(long seed) {
+        return NormalNoise.create(new WorldgenRandom(new LegacyRandomSource(seed)), -4, 1.0);
+    }
+}

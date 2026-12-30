@@ -3,11 +3,16 @@
   "package": "xyz.blanchot.vectorx.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "CanyonWorldCarverMixin",
-    "DensityFunctionsClampMixin",
-    "DensityFunctionsMappedMixin",
-    "PalettedContainerMixin",
-    "SimpleBitStorageMixin"
+    "BiomeParameterListMixin",
+    "BiomeTreeLeafMixin",
+    "BiomeTreeMixin",
+    "BiomeTreeNodeMixin",
+    "BiomeTreeSubTreeMixin",
+    "GeodeFeatureMixin",
+    "ImprovedNoiseMixin",
+    "NoiseBasedAquiferMixin",
+    "NoiseChunkMixin",
+    "SurfaceSystemMixin"
   ],
   "injectors": {
     "defaultRequire": 0

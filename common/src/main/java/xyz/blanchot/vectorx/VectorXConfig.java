@@ -11,36 +11,40 @@ public final class VectorXConfig {
     private final boolean backendForcedScalar;
     private final boolean selfTestEnabled;
     private final boolean diagnosticsEnabled;
+    private final boolean materialRulesEnabled;
+    private final boolean geodesEnabled;
     private final Map<String, KernelMode> kernelModes;
 
-    private VectorXConfig(boolean backendForcedScalar, boolean selfTestEnabled, boolean diagnosticsEnabled, Map<String, KernelMode> kernelModes) {
+    private VectorXConfig(boolean backendForcedScalar, boolean selfTestEnabled, boolean diagnosticsEnabled, boolean materialRulesEnabled, boolean geodesEnabled, Map<String, KernelMode> kernelModes) {
         this.backendForcedScalar = backendForcedScalar;
         this.selfTestEnabled = selfTestEnabled;
         this.diagnosticsEnabled = diagnosticsEnabled;
+        this.materialRulesEnabled = materialRulesEnabled;
+        this.geodesEnabled = geodesEnabled;
         this.kernelModes = kernelModes;
     }
 
     public static VectorXConfig defaults() {
         Map<String, KernelMode> modes = new LinkedHashMap<>();
-        modes.put("densityFunctionMap", KernelMode.AUTO);
-        modes.put("densityFunctionClamp", KernelMode.AUTO);
-        modes.put("packedStorageUnpack", KernelMode.AUTO);
-        modes.put("canyonCarverSkip", KernelMode.AUTO);
-        return new VectorXConfig(false, true, false, modes);
+        modes.put("perlinNoise", KernelMode.AUTO);
+        modes.put("aquifer", KernelMode.AUTO);
+        modes.put("biomeZoom", KernelMode.AUTO);
+        modes.put("biomeSearch", KernelMode.AUTO);
+        return new VectorXConfig(false, true, false, true, true, modes);
     }
 
-    public static VectorXConfig of(boolean backendForcedScalar, boolean selfTestEnabled, boolean diagnosticsEnabled, Map<String, KernelMode> kernelModes) {
-        return new VectorXConfig(backendForcedScalar, selfTestEnabled, diagnosticsEnabled, new LinkedHashMap<>(kernelModes));
+    public static VectorXConfig of(boolean backendForcedScalar, boolean selfTestEnabled, boolean diagnosticsEnabled, boolean materialRulesEnabled, boolean geodesEnabled, Map<String, KernelMode> kernelModes) {
+        return new VectorXConfig(backendForcedScalar, selfTestEnabled, diagnosticsEnabled, materialRulesEnabled, geodesEnabled, new LinkedHashMap<>(kernelModes));
     }
 
     public VectorXConfig withBackendForcedScalar(boolean forced) {
-        return new VectorXConfig(forced, selfTestEnabled, diagnosticsEnabled, kernelModes);
+        return new VectorXConfig(forced, selfTestEnabled, diagnosticsEnabled, materialRulesEnabled, geodesEnabled, kernelModes);
     }
 
     public VectorXConfig withKernelMode(String key, KernelMode mode) {
         Map<String, KernelMode> copy = new LinkedHashMap<>(kernelModes);
         copy.put(key, mode);
-        return new VectorXConfig(backendForcedScalar, selfTestEnabled, diagnosticsEnabled, copy);
+        return new VectorXConfig(backendForcedScalar, selfTestEnabled, diagnosticsEnabled, materialRulesEnabled, geodesEnabled, copy);
     }
 
     public boolean backendForcedScalar() {
@@ -53,6 +57,14 @@ public final class VectorXConfig {
 
     public boolean diagnosticsEnabled() {
         return diagnosticsEnabled;
+    }
+
+    public boolean materialRulesEnabled() {
+        return materialRulesEnabled;
+    }
+
+    public boolean geodesEnabled() {
+        return geodesEnabled;
     }
 
     public KernelMode modeFor(String key) {

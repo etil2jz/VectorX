@@ -9,7 +9,6 @@ repositories {
     }
 }
 
-// Plain Minecraft with official names and no loader API, so that nothing here can depend on Fabric or NeoForge.
 neoForge {
     neoFormVersion = project.neo_form_version
     accessTransformers.from(rootProject.file("neoforge/src/main/resources/META-INF/accesstransformer.cfg"))
@@ -17,10 +16,9 @@ neoForge {
 }
 
 dependencies {
-    // The NeoForge build is the one that uses official names. Only its loader-independent config API is used here.
+    // the Fabric build uses intermediary names
     compileOnly "me.fzzyhmstrs:fzzy_config:${fzzy_config_version}+neoforge"
 
-    // Both are provided by the loaders at runtime.
     compileOnly "net.fabricmc:sponge-mixin:${mixin_version}"
     compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
 
@@ -34,12 +32,15 @@ tasks.named("test", Test) {
     jvmArgs "--add-modules=jdk.incubator.vector"
 }
 
-// --- JMH benchmark source set (manually wired) ---
 sourceSets {
     jmh {
         compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.main.output
     }
+}
+
+neoForge {
+    addModdingDependenciesTo(sourceSets.jmh)
 }
 
 dependencies {

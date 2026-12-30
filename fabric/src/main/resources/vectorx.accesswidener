@@ -1,4 +1,43 @@
 accessWidener	v2	named
-accessible	class	net/minecraft/world/level/levelgen/DensityFunctions$Clamp
-accessible	class	net/minecraft/world/level/levelgen/DensityFunctions$Mapped
-accessible	class	net/minecraft/world/level/levelgen/DensityFunctions$Mapped$Type
+
+accessible	class	net/minecraft/world/level/levelgen/DensityFunctions$Noise
+accessible	class	net/minecraft/world/level/levelgen/DensityFunctions$WeirdScaledSampler
+accessible	class	net/minecraft/world/level/levelgen/SurfaceRules$AbovePreliminarySurface
+accessible	class	net/minecraft/world/level/levelgen/SurfaceRules$BlockRuleSource
+accessible	class	net/minecraft/world/level/levelgen/SurfaceRules$Condition
+accessible	class	net/minecraft/world/level/levelgen/SurfaceRules$Context
+accessible	class	net/minecraft/world/level/levelgen/SurfaceRules$NotConditionSource
+accessible	class	net/minecraft/world/level/levelgen/SurfaceRules$SequenceRuleSource
+accessible	class	net/minecraft/world/level/levelgen/SurfaceRules$StoneDepthCheck
+accessible	class	net/minecraft/world/level/levelgen/SurfaceRules$SurfaceRule
+accessible	class	net/minecraft/world/level/levelgen/SurfaceRules$TestRuleSource
+accessible	class	net/minecraft/world/level/levelgen/SurfaceRules$VerticalGradientConditionSource
+accessible	class	net/minecraft/world/level/levelgen/SurfaceRules$YConditionSource
+
+accessible	field	net/minecraft/world/level/biome/BiomeManager	biomeZoomSeed	J
+accessible	field	net/minecraft/world/level/levelgen/DensityFunctions$WeirdScaledSampler$RarityValueMapper	mapper	Lit/unimi/dsi/fastutil/doubles/Double2DoubleFunction;
+accessible	field	net/minecraft/world/level/levelgen/SurfaceRules$Context	context	Lnet/minecraft/world/level/levelgen/WorldGenerationContext;
+accessible	field	net/minecraft/world/level/levelgen/SurfaceRules$Context	stoneDepthAbove	I
+accessible	field	net/minecraft/world/level/levelgen/SurfaceRules$Context	stoneDepthBelow	I
+accessible	field	net/minecraft/world/level/levelgen/SurfaceRules$Context	surfaceDepth	I
+accessible	field	net/minecraft/world/level/levelgen/synth/BlendedNoise	mainNoise	Lnet/minecraft/world/level/levelgen/synth/PerlinNoise;
+accessible	field	net/minecraft/world/level/levelgen/synth/BlendedNoise	maxLimitNoise	Lnet/minecraft/world/level/levelgen/synth/PerlinNoise;
+accessible	field	net/minecraft/world/level/levelgen/synth/BlendedNoise	minLimitNoise	Lnet/minecraft/world/level/levelgen/synth/PerlinNoise;
+accessible	field	net/minecraft/world/level/levelgen/synth/BlendedNoise	smearScaleMultiplier	D
+accessible	field	net/minecraft/world/level/levelgen/synth/BlendedNoise	xzFactor	D
+accessible	field	net/minecraft/world/level/levelgen/synth/BlendedNoise	xzMultiplier	D
+accessible	field	net/minecraft/world/level/levelgen/synth/BlendedNoise	yFactor	D
+accessible	field	net/minecraft/world/level/levelgen/synth/BlendedNoise	yMultiplier	D
+accessible	field	net/minecraft/world/level/levelgen/synth/ImprovedNoise	p	[B
+accessible	field	net/minecraft/world/level/levelgen/synth/NormalNoise	INPUT_FACTOR	D
+accessible	field	net/minecraft/world/level/levelgen/synth/NormalNoise	first	Lnet/minecraft/world/level/levelgen/synth/PerlinNoise;
+accessible	field	net/minecraft/world/level/levelgen/synth/NormalNoise	second	Lnet/minecraft/world/level/levelgen/synth/PerlinNoise;
+accessible	field	net/minecraft/world/level/levelgen/synth/NormalNoise	valueFactor	D
+accessible	field	net/minecraft/world/level/levelgen/synth/PerlinNoise	amplitudes	Lit/unimi/dsi/fastutil/doubles/DoubleList;
+accessible	field	net/minecraft/world/level/levelgen/synth/PerlinNoise	lowestFreqInputFactor	D
+accessible	field	net/minecraft/world/level/levelgen/synth/PerlinNoise	lowestFreqValueFactor	D
+accessible	field	net/minecraft/world/level/levelgen/synth/PerlinNoise	noiseLevels	[Lnet/minecraft/world/level/levelgen/synth/ImprovedNoise;
+
+accessible	method	net/minecraft/world/level/biome/BiomeManager	getFiddle	(J)D
+accessible	method	net/minecraft/world/level/levelgen/SurfaceRules$Context	getMinSurfaceLevel	()I
+accessible	method	net/minecraft/world/level/levelgen/SurfaceRules$Context	getSurfaceSecondary	()D

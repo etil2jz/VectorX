@@ -2,10 +2,8 @@ package xyz.blanchot.vectorx.childjvm;
 
 import xyz.blanchot.vectorx.VectorXConfig;
 import xyz.blanchot.vectorx.diag.VectorXLog;
-import xyz.blanchot.vectorx.dispatch.PackedBitsDispatcher;
-import xyz.blanchot.vectorx.kernel.PackedBitsKernels;
-
-import java.util.Arrays;
+import xyz.blanchot.vectorx.dispatch.BiomeZoomDispatcher;
+import xyz.blanchot.vectorx.kernel.BiomeZoomKernels;
 
 public final class ChildJvmProbeMain {
 
@@ -13,16 +11,15 @@ public final class ChildJvmProbeMain {
     }
 
     public static void main(String[] args) {
-        VectorXConfig config = VectorXConfig.defaults();
-        PackedBitsDispatcher dispatcher = new PackedBitsDispatcher(config, VectorXLog.console());
+        BiomeZoomDispatcher dispatcher = new BiomeZoomDispatcher(VectorXConfig.defaults(), VectorXLog.console());
         System.out.println("backend=" + (dispatcher.isVector() ? "vector" : "scalar"));
 
-        PackedBitsKernels kernels = dispatcher.backend();
-        int[] values = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
-        long[] packed = new long[4];
-        kernels.pack(values, 4, values.length, packed);
-        int[] roundTrip = new int[values.length];
-        kernels.unpack(packed, 4, values.length, roundTrip);
-        System.out.println("roundTrip=" + Arrays.equals(values, roundTrip));
+        // without offsets, the closest corner is the one a block is next to
+        long[] closestCorners = new long[BiomeZoomKernels.OUTPUT_LENGTH];
+        dispatcher.backend().closestCorners(new double[BiomeZoomKernels.OFFSETS_LENGTH], closestCorners);
+        boolean correct = closestCorners[BiomeZoomKernels.index(0, 1, 0)] == 0
+                && closestCorners[BiomeZoomKernels.index(3, 0, 0)] == 4
+                && closestCorners[BiomeZoomKernels.index(1, 3, 3)] == 3;
+        System.out.println("correct=" + correct);
     }
 }

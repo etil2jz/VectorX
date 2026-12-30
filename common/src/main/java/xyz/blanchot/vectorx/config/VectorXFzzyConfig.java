@@ -10,10 +10,10 @@ import net.minecraft.resources.ResourceLocation;
 import xyz.blanchot.vectorx.VectorX;
 import xyz.blanchot.vectorx.VectorXConfig;
 import xyz.blanchot.vectorx.VectorXConfig.KernelMode;
-import xyz.blanchot.vectorx.dispatch.CarverSkipDispatcher;
-import xyz.blanchot.vectorx.dispatch.ClampDispatcher;
-import xyz.blanchot.vectorx.dispatch.DensityMapDispatcher;
-import xyz.blanchot.vectorx.dispatch.PackedBitsDispatcher;
+import xyz.blanchot.vectorx.dispatch.AquiferDispatcher;
+import xyz.blanchot.vectorx.dispatch.BiomeSearchDispatcher;
+import xyz.blanchot.vectorx.dispatch.BiomeZoomDispatcher;
+import xyz.blanchot.vectorx.dispatch.PerlinNoiseDispatcher;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -23,18 +23,24 @@ public class VectorXFzzyConfig extends Config {
     @Comment("Force every kernel to the scalar backend, regardless of the settings below (except off). Overridden at runtime by the vectorized.forceScalar system property.")
     @RequiresAction(action = Action.RESTART)
     public ValidatedBoolean backendForcedScalar = new ValidatedBoolean(false);
-    @Comment("Backend for DensityFunctions.Mapped. auto = vector if it loads and passes its self-test, scalar fallback otherwise; scalar = force scalar; off = disable the hook and run vanilla code.")
+    @Comment("Backend for the Perlin noise of the terrain and of the caves, computed several blocks at a time. auto = vector if it loads and passes its self-test, scalar fallback otherwise; scalar = force scalar; off = disable the hook and run vanilla code.")
     @RequiresAction(action = Action.RESTART)
-    public ValidatedEnum<KernelMode> densityFunctionMap = new ValidatedEnum<>(KernelMode.AUTO, ValidatedEnum.WidgetType.POPUP);
-    @Comment("Backend for DensityFunctions.Clamp. Same auto/scalar/off semantics as densityFunctionMap.")
+    public ValidatedEnum<KernelMode> perlinNoise = new ValidatedEnum<>(KernelMode.AUTO, ValidatedEnum.WidgetType.POPUP);
+    @Comment("Backend for the search of the closest aquifer centers, which decides where underground water and lava go. Same auto/scalar/off semantics as perlinNoise.")
     @RequiresAction(action = Action.RESTART)
-    public ValidatedEnum<KernelMode> densityFunctionClamp = new ValidatedEnum<>(KernelMode.AUTO, ValidatedEnum.WidgetType.POPUP);
-    @Comment("Backend for SimpleBitStorage/PalettedContainer unpacking. Same auto/scalar/off semantics as densityFunctionMap.")
+    public ValidatedEnum<KernelMode> aquifer = new ValidatedEnum<>(KernelMode.AUTO, ValidatedEnum.WidgetType.POPUP);
+    @Comment("Backend for the biome of each block near a biome border, when the surface of the terrain is generated. Same auto/scalar/off semantics as perlinNoise.")
     @RequiresAction(action = Action.RESTART)
-    public ValidatedEnum<KernelMode> packedStorageUnpack = new ValidatedEnum<>(KernelMode.AUTO, ValidatedEnum.WidgetType.POPUP);
-    @Comment("Backend for CanyonWorldCarver's ellipsoid skip test during cave/canyon generation. Same auto/scalar/off semantics as densityFunctionMap.")
+    public ValidatedEnum<KernelMode> biomeZoom = new ValidatedEnum<>(KernelMode.AUTO, ValidatedEnum.WidgetType.POPUP);
+    @Comment("Backend for the search tree that turns the climate of a position into a biome. Same auto/scalar/off semantics as perlinNoise.")
     @RequiresAction(action = Action.RESTART)
-    public ValidatedEnum<KernelMode> canyonCarverSkip = new ValidatedEnum<>(KernelMode.AUTO, ValidatedEnum.WidgetType.POPUP);
+    public ValidatedEnum<KernelMode> biomeSearch = new ValidatedEnum<>(KernelMode.AUTO, ValidatedEnum.WidgetType.POPUP);
+    @Comment("Skip the material rules that cannot apply to a block, such as those of the surface deep underground. It has no vector version, so this is a plain switch: false = run vanilla code.")
+    @RequiresAction(action = Action.RESTART)
+    public ValidatedBoolean materialRules = new ValidatedBoolean(true);
+    @Comment("Find the blocks of a geode before generating it, instead of trying every block around it. It has no backend of its own, so this is a plain switch: false = run vanilla code.")
+    @RequiresAction(action = Action.RESTART)
+    public ValidatedBoolean geodes = new ValidatedBoolean(true);
     @Comment("Run the scalar-vs-vector differential self-test at startup before trusting a kernel's vector backend. Leave this on unless you have a specific reason not to.")
     @RequiresAction(action = Action.RESTART)
     public ValidatedBoolean selfTest = new ValidatedBoolean(true);
@@ -47,10 +53,10 @@ public class VectorXFzzyConfig extends Config {
 
     public VectorXConfig toSnapshot() {
         Map<String, KernelMode> modes = new LinkedHashMap<>();
-        modes.put(DensityMapDispatcher.CONFIG_KEY, densityFunctionMap.get());
-        modes.put(ClampDispatcher.CONFIG_KEY, densityFunctionClamp.get());
-        modes.put(PackedBitsDispatcher.CONFIG_KEY, packedStorageUnpack.get());
-        modes.put(CarverSkipDispatcher.CONFIG_KEY, canyonCarverSkip.get());
-        return VectorXConfig.of(backendForcedScalar.get(), selfTest.get(), diagnostics.get(), modes);
+        modes.put(PerlinNoiseDispatcher.CONFIG_KEY, perlinNoise.get());
+        modes.put(AquiferDispatcher.CONFIG_KEY, aquifer.get());
+        modes.put(BiomeZoomDispatcher.CONFIG_KEY, biomeZoom.get());
+        modes.put(BiomeSearchDispatcher.CONFIG_KEY, biomeSearch.get());
+        return VectorXConfig.of(backendForcedScalar.get(), selfTest.get(), diagnostics.get(), materialRules.get(), geodes.get(), modes);
     }
 }

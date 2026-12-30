@@ -1,0 +1,103 @@
+package xyz.blanchot.vectorx.kernel.simd;
+
+import jdk.incubator.vector.DoubleVector;
+import jdk.incubator.vector.LongVector;
+import jdk.incubator.vector.VectorMask;
+import jdk.incubator.vector.VectorOperators;
+import jdk.incubator.vector.VectorSpecies;
+import xyz.blanchot.vectorx.kernel.BiomeZoomKernels;
+import xyz.blanchot.vectorx.kernel.SelfDescribing;
+
+import java.util.Objects;
+
+// One (z, y) column of blocks per lane.
+public final class SimdBiomeZoomKernels implements BiomeZoomKernels, SelfDescribing {
+
+    public static final SimdBiomeZoomKernels INSTANCE = new SimdBiomeZoomKernels();
+
+    private static final int COLUMNS = SIZE * SIZE;
+    // at most 512 bits, no more lanes than columns
+    private static final VectorSpecies<Double> SPECIES =
+            DoubleVector.SPECIES_PREFERRED.length() <= COLUMNS ? DoubleVector.SPECIES_PREFERRED : DoubleVector.SPECIES_512;
+    private static final VectorSpecies<Long> LONG_SPECIES = SPECIES.withLanes(long.class);
+    private static final double[] COLUMN_Z = new double[COLUMNS];
+    private static final double[] COLUMN_Y = new double[COLUMNS];
+
+    static {
+        for (int z = 0; z < SIZE; z++) {
+            for (int y = 0; y < SIZE; y++) {
+                COLUMN_Z[BiomeZoomKernels.index(0, y, z)] = z / 4.0;
+                COLUMN_Y[BiomeZoomKernels.index(0, y, z)] = y / 4.0;
+            }
+        }
+    }
+
+    private SimdBiomeZoomKernels() {
+    }
+
+    @Override
+    public void closestCorners(double[] offsets, long[] output) {
+        Objects.checkFromIndexSize(0, OFFSETS_LENGTH, offsets.length);
+        Objects.checkFromIndexSize(0, OUTPUT_LENGTH, output.length);
+
+        for (int column = 0; column < COLUMNS; column += SPECIES.length()) {
+            DoubleVector z = DoubleVector.fromArray(SPECIES, COLUMN_Z, column);
+            DoubleVector y = DoubleVector.fromArray(SPECIES, COLUMN_Y, column);
+            DoubleVector min0 = DoubleVector.broadcast(SPECIES, Double.POSITIVE_INFINITY);
+            DoubleVector min1 = min0;
+            DoubleVector min2 = min0;
+            DoubleVector min3 = min0;
+            LongVector closest0 = LongVector.zero(LONG_SPECIES);
+            LongVector closest1 = closest0;
+            LongVector closest2 = closest0;
+            LongVector closest3 = closest0;
+            for (int corner = 0; corner < CORNERS; corner++) {
+                // only the additions round, keep them in vanilla's order
+                DoubleVector dz = z.sub(corner & 1).add(offsets[AXES * corner + 2]);
+                DoubleVector dy = y.sub(corner >> 1 & 1).add(offsets[AXES * corner + 1]);
+                DoubleVector zySqr = dz.mul(dz).add(dy.mul(dy));
+                int farX = corner >> 2;
+                double offsetX = offsets[AXES * corner];
+
+                DoubleVector distanceSqr = zySqr.add(square(0.0 - farX + offsetX));
+                VectorMask<Long> closer = distanceSqr.compare(VectorOperators.LT, min0).cast(LONG_SPECIES);
+                min0 = min0.min(distanceSqr);
+                closest0 = closest0.blend(corner, closer);
+
+                distanceSqr = zySqr.add(square(0.25 - farX + offsetX));
+                closer = distanceSqr.compare(VectorOperators.LT, min1).cast(LONG_SPECIES);
+                min1 = min1.min(distanceSqr);
+                closest1 = closest1.blend(corner, closer);
+
+                distanceSqr = zySqr.add(square(0.5 - farX + offsetX));
+                closer = distanceSqr.compare(VectorOperators.LT, min2).cast(LONG_SPECIES);
+                min2 = min2.min(distanceSqr);
+                closest2 = closest2.blend(corner, closer);
+
+                distanceSqr = zySqr.add(square(0.75 - farX + offsetX));
+                closer = distanceSqr.compare(VectorOperators.LT, min3).cast(LONG_SPECIES);
+                min3 = min3.min(distanceSqr);
+                closest3 = closest3.blend(corner, closer);
+            }
+            closest0.intoArray(output, column);
+            closest1.intoArray(output, COLUMNS + column);
+            closest2.intoArray(output, 2 * COLUMNS + column);
+            closest3.intoArray(output, 3 * COLUMNS + column);
+        }
+    }
+
+    // With 2 lanes: slower than scalar, and the JVM doesn't compile masks to vector instructions on x86.
+    @Override
+    public boolean isWorthwhile() {
+        return SPECIES.length() >= 4;
+    }
+
+    private static double square(double value) {
+        return value * value;
+    }
+
+    @Override
+    public String describe() {
+        return "species=" + SPECIES;
+    }
+}
