@@ -3,7 +3,7 @@
   "id": "vectorx",
   "version": "${version}",
   "name": "VectorX",
-  "description": "Conservative optimizations using the Java Vector API to vectorize specific Minecraft hot paths, with a mandatory scalar fallback.",
+  "description": "Vectorizes specific Minecraft hot paths to make them faster",
   "authors": [
     "etil2jz"
   ],
