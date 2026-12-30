@@ -16,6 +16,8 @@ import xyz.blanchot.vectorx.dispatch.KernelHook;
 import xyz.blanchot.vectorx.dispatch.MinMaxDispatcher;
 import xyz.blanchot.vectorx.dispatch.PerlinNoiseDispatcher;
 import xyz.blanchot.vectorx.dispatch.SelectDispatcher;
+import xyz.blanchot.vectorx.geode.GeodeBlocks;
+import xyz.blanchot.vectorx.geode.GeodeScan;
 import xyz.blanchot.vectorx.kernel.AquiferKernels;
 import xyz.blanchot.vectorx.kernel.BiomeSearchKernels;
 import xyz.blanchot.vectorx.kernel.BiomeZoomKernels;
@@ -43,6 +45,7 @@ public final class VectorX {
     public static final KernelHook<BiomeZoomKernels> BIOME_ZOOM = new KernelHook<>(BiomeZoomDispatcher.CONFIG_KEY, LOG);
     public static final KernelHook<BiomeSearchKernels> BIOME_SEARCH = new KernelHook<>(BiomeSearchDispatcher.CONFIG_KEY, LOG);
     public static final KernelHook<RulePlanner> MATERIAL_RULES = new KernelHook<>(RulePlanner.CONFIG_KEY, LOG);
+    public static final KernelHook<GeodeScan> GEODES = new KernelHook<>(GeodeScan.CONFIG_KEY, LOG);
 
     private VectorX() {
     }
@@ -76,6 +79,9 @@ public final class VectorX {
 
         if (config.materialRulesEnabled()) {
             MATERIAL_RULES.activate(RulePlan::of);
+        }
+        if (config.geodesEnabled()) {
+            GEODES.activate(GeodeBlocks::find);
         }
 
         List<KernelDispatcher> dispatchers = List.of(minMaxDispatcher, selectDispatcher, perlinNoiseDispatcher, aquiferDispatcher, biomeZoomDispatcher, biomeSearchDispatcher);

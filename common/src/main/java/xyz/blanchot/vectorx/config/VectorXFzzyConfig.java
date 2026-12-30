@@ -46,6 +46,9 @@ public class VectorXFzzyConfig extends Config {
     @Comment("Skip the material rules that cannot apply to a block, such as those of the surface deep underground. It has no vector version, so this is a plain switch: false = run vanilla code.")
     @RequiresAction(action = Action.RESTART)
     public ValidatedBoolean materialRules = new ValidatedBoolean(true);
+    @Comment("Find the blocks of a geode before generating it, instead of trying every block around it. It has no backend of its own, so this is a plain switch: false = run vanilla code.")
+    @RequiresAction(action = Action.RESTART)
+    public ValidatedBoolean geodes = new ValidatedBoolean(true);
     @Comment("Run the scalar-vs-vector differential self-test at startup before trusting a kernel's vector backend. Leave this on unless you have a specific reason not to.")
     @RequiresAction(action = Action.RESTART)
     public ValidatedBoolean selfTest = new ValidatedBoolean(true);
@@ -64,6 +67,6 @@ public class VectorXFzzyConfig extends Config {
         modes.put(AquiferDispatcher.CONFIG_KEY, aquifer.get());
         modes.put(BiomeZoomDispatcher.CONFIG_KEY, biomeZoom.get());
         modes.put(BiomeSearchDispatcher.CONFIG_KEY, biomeSearch.get());
-        return VectorXConfig.of(backendForcedScalar.get(), selfTest.get(), diagnostics.get(), materialRules.get(), modes);
+        return VectorXConfig.of(backendForcedScalar.get(), selfTest.get(), diagnostics.get(), materialRules.get(), geodes.get(), modes);
     }
 }

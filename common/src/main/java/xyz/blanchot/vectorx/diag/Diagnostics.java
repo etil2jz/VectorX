@@ -36,6 +36,7 @@ public final class Diagnostics {
         }
 
         sb.append("  material rules: ").append(config.materialRulesEnabled() ? "optimized" : "vanilla").append('\n');
+        sb.append("  geodes: ").append(config.geodesEnabled() ? "optimized" : "vanilla").append('\n');
 
         sb.append("  known compatibility entries: ").append(registry.knownConflicts().size()).append('\n');
         for (String modId : loadedModIds) {

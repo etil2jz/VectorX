@@ -52,6 +52,12 @@ carvers, blocks), on top of the kernels, that is **25% less CPU time** in the ov
 in amplified worlds and 36% in the nether, for bit-identical blocks and fluid updates. Without the JVM flag, it is still 20%
 less in the overworld. The end has too few rules to gain anything.
 
+A second one, `geodes`, does the same for amethyst geodes. Vanilla computes the noise of each of the 35,937 blocks around a
+geode, one at a time, although only about 6% of them end up in it. VectorX computes the noise of the whole box at once, with
+the `perlinNoise` kernel, and leaves out the blocks that are too far for the geode to reach. Minecraft still handles all the
+others, in the same order. Generating a geode takes **5x less time** with AVX-512, and 4x less with AVX2 or without the JVM
+flag, for identical blocks. On a Fabric server generating the overworld, geodes went from 2.5% to 0.7% of the CPU time.
+
 Minecraft 26.3 rewrote the density-function pipeline: `PureTransformer.fillArray(double[], ContextProvider)` is gone,
 replaced by a compiled-sampler tree (`DensitySampler.sampleVolume(SamplerContext, DensityBuffer, DensityVolume)`), and
 the whole pipeline moved from `double` to `float` — so VectorX's density kernels are `float`-based, which also doubles
@@ -117,7 +123,7 @@ The Vector API is still an **incubating** module, so the JVM will not expose it 
 
 Add it to your JVM arguments (launcher profile, `user_jvm_args.txt`, or your server start script). **Without this flag
 VectorX still loads and works perfectly — it just runs every kernel on the scalar backend, where only `perlinNoise`,
-`aquifer`, `biomeZoom` and `biomeSearch` are faster than vanilla. `materialRules` does not depend on it.** The startup log tells you which one you got:
+`aquifer`, `biomeZoom` and `biomeSearch` are faster than vanilla. `materialRules` and `geodes` do not depend on it.** The startup log tells you which one you got:
 
 ```
 [vectorx] VectorX ready: 6/6 kernels on the vector backend
@@ -143,6 +149,7 @@ the settings screen in-game via
 | `biomeZoom`            | `auto`  | Same `auto` / `scalar` / `off` semantics.                                                                                             |
 | `biomeSearch`          | `auto`  | Same `auto` / `scalar` / `off` semantics.                                                                                             |
 | `materialRules`        | `true`  | `false` = run vanilla code. A plain switch, since it has no vector version: `backendForcedScalar` has no effect on it.                 |
+| `geodes`               | `true`  | `false` = run vanilla code. A plain switch too: the noise goes through `perlinNoise`, which has its own setting.                       |
 | `selfTest`             | `true`  | Runs the scalar-vs-vector differential check at startup before trusting a vector backend. Leave this on.                              |
 | `diagnostics`          | `false` | Logs a full startup report: module resolution, per-kernel backend, fallback reason, vector species, and known mod interactions.       |
 
@@ -159,7 +166,7 @@ data.
 ```
 
 Overrides everything except `off` and pins all kernels to scalar. Useful for A/B testing, or as a zero-config kill switch
-when you can't reach the config file (e.g. on a hosted server panel). It does not turn `materialRules` off.
+when you can't reach the config file (e.g. on a hosted server panel). It does not turn `materialRules` or `geodes` off.
 
 ## Compatibility
 
@@ -210,6 +217,7 @@ noise/           what the Perlin noise hooks share
 aquifer/         what the aquifer hook keeps between two blocks
 biome/           what the biome search hook reads from the vanilla tree
 material/        what tells which material rules can apply to a block
+geode/           what tells which blocks a geode can reach
 config/          Fzzy Config adapter (the only class aware of TOML/GUI)
 diag/            one-line summary + optional full startup report
 compat/          informational registry of known mod interactions
