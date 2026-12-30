@@ -11,7 +11,6 @@ public final class PerlinNoiseSelfTest {
     private static final long SEED = 0x5045524C494EL; // "PERLIN"
     private static final float TAIL_CANARY = 8765.5F;
     private static final int[] HEIGHTS = {1, 5, 7, 8, 9, 15, 16, 17, 31, 33, 49};
-    // From a whole column in one cell to several cells between two samples.
     private static final double[] SCALES = {0.0, 0.003, 0.04, 0.125, 0.7, 5.3};
     private static final double[] SMEARS = {0.0, 0.3, 40.0};
 
@@ -32,7 +31,7 @@ public final class PerlinNoiseSelfTest {
         } catch (SelfTestFailure e) {
             return Result.fail(e.getMessage());
         } catch (Throwable t) {
-            // Errors included: a Vector API mismatch only shows up as a LinkageError on the first kernel call.
+            // Vector API mismatches only show up as a LinkageError on the first kernel call
             return Result.fail("unexpected exception: " + t);
         }
     }

@@ -6,15 +6,12 @@ import xyz.blanchot.vectorx.kernel.SelfDescribing;
 
 import java.util.Objects;
 
-/**
- * Same operations as {@code PerlinNoise.addToVolume}, in the same order. Faster than vanilla even without vectors: the y
- * axis comes precomputed from the grid, and consecutive samples of a cell share their gradients.
- */
+// Same operations as PerlinNoise.addToVolume, in the same order.
 public final class ScalarPerlinNoiseKernels implements PerlinNoiseKernels, SelfDescribing {
 
     public static final ScalarPerlinNoiseKernels INSTANCE = new ScalarPerlinNoiseKernels();
 
-    // GradientNoise.GRADIENT, one array per component.
+    // GradientNoise.GRADIENT, one array per component
     private static final float[] GRADIENT_X = {1, -1, 1, -1, 1, -1, 1, -1, 0, 0, 0, 0, 1, 0, -1, 0};
     private static final float[] GRADIENT_Y = {1, 1, -1, -1, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 1, -1};
     private static final float[] GRADIENT_Z = {0, 0, 0, 0, 1, 1, -1, -1, 1, 1, -1, -1, 0, 1, 0, -1};

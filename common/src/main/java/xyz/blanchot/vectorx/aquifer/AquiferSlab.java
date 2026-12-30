@@ -3,10 +3,6 @@ package xyz.blanchot.vectorx.aquifer;
 import net.minecraft.core.BlockPos;
 import xyz.blanchot.vectorx.kernel.AquiferKernels;
 
-/**
- * The closest aquifer centers of the last slab of blocks that was looked up. The game goes through whole columns, so the
- * next block is usually in the same slab. Like the aquifer that owns it, a slab is only used by one thread.
- */
 public final class AquiferSlab {
 
     private final int[] cells = new int[AquiferKernels.CENTERS];
@@ -23,7 +19,7 @@ public final class AquiferSlab {
         return this.ready && blockX == this.blockX && blockZ == this.blockZ && offset >= 0 && offset < AquiferKernels.BLOCKS;
     }
 
-    /** Forgets the current slab. Must be followed by {@link #setCenter} for every center, then {@link #compute}. */
+    // Call setCenter for every center, then compute.
     public void moveTo(int blockX, int minBlockY, int blockZ) {
         this.ready = false;
         this.blockX = blockX;
@@ -31,11 +27,6 @@ public final class AquiferSlab {
         this.blockZ = blockZ;
     }
 
-    /**
-     * @param center   rank of the center in the search of the vanilla code, which decides between equal distances
-     * @param cell     index of its cell in the caches of the aquifer
-     * @param location its packed {@link BlockPos}
-     */
     public void setCenter(int center, int cell, long location) {
         int dx = BlockPos.getX(location) - this.blockX;
         int dz = BlockPos.getZ(location) - this.blockZ;
@@ -49,10 +40,6 @@ public final class AquiferSlab {
         this.ready = true;
     }
 
-    /**
-     * @param rank 0 for the closest center, up to 3
-     * @return a key for {@link #cell} and {@link AquiferKernels#distanceSqr}
-     */
     public int nearest(int rank, int blockY) {
         return this.nearest[rank * AquiferKernels.STRIDE + blockY - this.minBlockY];
     }

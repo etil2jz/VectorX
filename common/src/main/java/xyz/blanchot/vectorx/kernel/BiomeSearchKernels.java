@@ -1,27 +1,17 @@
 package xyz.blanchot.vectorx.kernel;
 
-/** Finds the biome whose climate is the closest to the one of a position. */
 public interface BiomeSearchKernels {
 
-    /** No leaf is close enough for its distance to be exact. */
     int NOT_FOUND = -1;
 
-    /**
-     * Finds the closest leaf to {@code target}. At the same distance, {@code candidate} wins, then the lowest leaf: this is
-     * what vanilla finds, since it starts from its previous result and only replaces it with a strictly closer leaf.
-     *
-     * @param target    see {@link BiomeTree#target}
-     * @param candidate a leaf that is likely to be the closest one, or {@link #NOT_FOUND}
-     * @return a leaf, or {@link #NOT_FOUND}
-     */
+    // Ties go to the candidate, then to the lowest leaf, like in vanilla.
     int closestLeaf(BiomeTree tree, int[] target, int candidate);
 
-    /** @return false if the scalar backend is as fast as this one on the current CPU */
+    // false if scalar is as fast on this CPU
     default boolean isWorthwhile() {
         return true;
     }
 
-    /** What a search knows so far: the closest leaf and its distance, in a single value. */
     static long best(int distance, int leaf) {
         return (long) distance << 32 | leaf & 0xFFFFFFFFL;
     }

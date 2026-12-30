@@ -14,13 +14,13 @@ class OreVeinBlocksTest {
 
     private static final float[] EDGE_CASES = {0.0F, -0.0F, Float.MIN_VALUE, -Float.MIN_VALUE, Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY};
 
-    /** Not a multiple of 64 blocks. */
+    // not a multiple of 64 blocks
     private static final DensityVolume VOLUME = new DensityVolume(3, 7, 5, -16, -64, 32);
 
     @Test
     void onlySkipsTheBlocksThatVanillaSkips() {
         Random random = new Random(7);
-        // Longer than the volume, like the buffers of a pool.
+        // longer than the volume, like pooled buffers
         float[] densities = new float[VOLUME.size() + 20];
         for (int i = 0; i < densities.length; i++) {
             densities[i] = random.nextInt(3) == 0 ? EDGE_CASES[random.nextInt(EDGE_CASES.length)] : random.nextFloat() - 0.5F;

@@ -8,12 +8,11 @@ import xyz.blanchot.vectorx.kernel.SelfDescribing;
 
 import java.util.Objects;
 
-/** Handles one block per lane, so that the blocks of a slab go through the same candidates together. */
 public final class SimdAquiferKernels implements AquiferKernels, SelfDescribing {
 
     public static final SimdAquiferKernels INSTANCE = new SimdAquiferKernels();
 
-    /** At most 512 bits: {@link #STRIDE} is the widest vector that the output has room for. */
+    // at most 512 bits, output has no room for more than STRIDE lanes
     private static final VectorSpecies<Integer> SPECIES =
             IntVector.SPECIES_PREFERRED.length() <= STRIDE ? IntVector.SPECIES_PREFERRED : IntVector.SPECIES_512;
     private static final IntVector LANE_OFFSETS = IntVector.zero(SPECIES).addIndex(1);

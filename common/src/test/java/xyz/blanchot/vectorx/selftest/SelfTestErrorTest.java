@@ -14,7 +14,6 @@ import java.lang.reflect.Proxy;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-/** An Error thrown by a vector kernel must fail its self-test, not crash the game at startup. */
 class SelfTestErrorTest {
 
     @Test

@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Compares both backends with Minecraft's own classes, which run unmodified here: no Mixin is applied in this JVM. */
+// No Mixin here, so the vanilla classes are unmodified.
 class PerlinNoiseDifferentialTest {
 
     private static final PerlinNoiseKernels SCALAR = ScalarPerlinNoiseKernels.INSTANCE;
@@ -48,7 +48,7 @@ class PerlinNoiseDifferentialTest {
         Random random = new Random(sizeY);
         for (double xzScale : XZ_SCALES) {
             for (double yScale : Y_SCALES) {
-                // BlendedNoise smears by 4 to 8 times the y scale; the others exercise the limits of the rounding.
+                // BlendedNoise uses 4 to 8 times the y scale, the others are rounding edge cases
                 for (double smearY : new double[]{yScale * 8.0, yScale * 4.0, 0.1, 1.0E-3, 0.0}) {
                     compareWithVanilla(new SmearedPerlinNoise(new LegacyRandomSource(random.nextLong()), smearY), smearY, randomVolume(random, sizeY), xzScale, yScale, random);
                 }
@@ -82,7 +82,7 @@ class PerlinNoiseDifferentialTest {
             assertThrows(IndexOutOfBoundsException.class, () -> kernels.addNoise(tooShort, new byte[256], grid, 1.0F));
             assertArrayEquals(new float[grid.size() - 1], tooShort);
 
-            // Truncated table: only fails once the computation is under way.
+            // truncated table, to fail halfway through
             byte[] perms = new byte[200];
             Arrays.fill(perms, (byte) 199);
             float[] values = new float[grid.size()];
@@ -115,7 +115,7 @@ class PerlinNoiseDifferentialTest {
         }
     }
 
-    /** Gives access to the protected {@code GradientNoise.wrap}. */
+    // GradientNoise.wrap is protected
     private abstract static class Wrap extends GradientNoise {
 
         private Wrap() {

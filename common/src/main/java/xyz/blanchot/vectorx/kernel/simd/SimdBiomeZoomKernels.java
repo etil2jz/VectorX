@@ -10,17 +10,16 @@ import xyz.blanchot.vectorx.kernel.SelfDescribing;
 
 import java.util.Objects;
 
-/** Handles one (x, y) column of blocks per lane, and the 4 blocks of the columns, along z, side by side. */
+// One (x, y) column of blocks per lane.
 public final class SimdBiomeZoomKernels implements BiomeZoomKernels, SelfDescribing {
 
     public static final SimdBiomeZoomKernels INSTANCE = new SimdBiomeZoomKernels();
 
     private static final int COLUMNS = SIZE * SIZE;
-    /** At most 512 bits: a vector must not hold more lanes than there are columns. */
+    // at most 512 bits, no more lanes than columns
     private static final VectorSpecies<Double> SPECIES =
             DoubleVector.SPECIES_PREFERRED.length() <= COLUMNS ? DoubleVector.SPECIES_PREFERRED : DoubleVector.SPECIES_512;
     private static final VectorSpecies<Long> LONG_SPECIES = SPECIES.withLanes(long.class);
-    /** Coordinates of each column in the cell, in cell widths. */
     private static final double[] COLUMN_X = new double[COLUMNS];
     private static final double[] COLUMN_Y = new double[COLUMNS];
 
@@ -53,7 +52,7 @@ public final class SimdBiomeZoomKernels implements BiomeZoomKernels, SelfDescrib
             LongVector closest2 = closest0;
             LongVector closest3 = closest0;
             for (int corner = 0; corner < CORNERS; corner++) {
-                // Subtracting 0 or 1 from a multiple of 1/4 is exact, but the additions are not: vanilla's order is kept.
+                // only the additions round, keep them in vanilla's order
                 DoubleVector dx = x.sub(corner >> 2).add(offsets[AXES * corner]);
                 DoubleVector dy = y.sub(corner >> 1 & 1).add(offsets[AXES * corner + 1]);
                 DoubleVector horizontalSqr = dx.mul(dx).add(dy.mul(dy));
@@ -87,10 +86,7 @@ public final class SimdBiomeZoomKernels implements BiomeZoomKernels, SelfDescrib
         }
     }
 
-    /**
-     * With 2 lanes, the JVM does not compile masks to vector instructions on x86: this backend was then 6 times slower
-     * than vanilla in game. Without masks, it is still slower than the scalar one.
-     */
+    // With 2 lanes: slower than scalar, and the JVM doesn't compile masks to vector instructions on x86.
     @Override
     public boolean isWorthwhile() {
         return SPECIES.length() >= 4;

@@ -13,18 +13,18 @@ public final class CompatibilityRegistry {
     public CompatibilityRegistry() {
         List<String> c2meDensityFunctionCompiler = List.of("densityFunctionMinMax", "densityFunctionSelect");
         knownConflicts.put("c2me-opts-dfc", c2meDensityFunctionCompiler);
-        // Same module on NeoForge, which does not allow hyphens in mod ids.
+        // NeoForge doesn't allow hyphens in mod ids
         knownConflicts.put("c2me_opts_dfc", c2meDensityFunctionCompiler);
-        // Overwrites PerlinNoise.addToVolume and SmearedPerlinNoise.addToVolume.
+        // overwrites addToVolume in both Perlin noise classes
         knownConflicts.put("c2me-opts-math", List.of("perlinNoise"));
         knownConflicts.put("c2me_opts_math", List.of("perlinNoise"));
-        // Overwrites NoiseBasedAquifer.computeSubstance without the call that the hook is attached to.
+        // overwrites NoiseBasedAquifer.computeSubstance
         knownConflicts.put("c2me-opts-worldgen-vanilla", List.of("aquifer"));
         knownConflicts.put("c2me_opts_worldgen_vanilla", List.of("aquifer"));
-        // Wraps the biome search of Climate.ParameterList with native code, without calling the original.
+        // replaces the biome search with native code
         knownConflicts.put("c2me-opts-natives-math", List.of("biomeSearch"));
         knownConflicts.put("c2me_opts_natives_math", List.of("biomeSearch"));
-        // Searches its own trees with its own metric, and puts all material rules behind its own type of rule: both are left alone.
+        // has its own search trees, and wraps the material rules in its own type
         knownConflicts.put("terrablender", List.of("biomeSearch", "materialRules"));
     }
 

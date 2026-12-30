@@ -13,12 +13,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Compares both backends with a transliteration of {@code CachedChunkBiomeResolver.getBiome}. */
+// The expected results come from a port of CachedChunkBiomeResolver.getBiome.
 class BiomeZoomDifferentialTest {
 
     private static final BiomeZoomKernels[] BACKENDS = {ScalarBiomeZoomKernels.INSTANCE, SimdBiomeZoomKernels.INSTANCE};
 
-    /** The fewer steps, the more corners at the same distance, or that only differ by how the sum is rounded. */
+    // Few steps give many ties, or distances that only differ by rounding.
     @ParameterizedTest
     @ValueSource(ints = {1, 2, 3, 4, 8, 64, 1024})
     void matchesVanilla(int steps) {
@@ -27,7 +27,7 @@ class BiomeZoomDifferentialTest {
         for (int round = 0; round < 5000; round++) {
             double[] offsets = new double[BiomeZoomKernels.OFFSETS_LENGTH];
             for (int i = 0; i < offsets.length; i++) {
-                // BiomeManager.getFiddle, with fewer possible values.
+                // BiomeManager.getFiddle, with fewer possible values
                 offsets[i] = (random.nextInt(steps) / (double) steps - 0.5) * 0.9;
             }
             for (BiomeZoomKernels kernels : BACKENDS) {

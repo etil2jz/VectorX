@@ -21,16 +21,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * The material rules of a chunk, without those that its biomes rule out, as a list to try in order. Each step has a
- * {@link RuleGate}, for {@link GatedRules} to skip it.
- *
- * <p>Only the structure of the rules is read here. The conditions and the rules that remain are compiled by Minecraft, or by
- * the mod that they come from, and those of an unknown type are always tried.
- */
 public final class RulePlan {
 
-    /** {@link GatedRules} has one bit per step. */
+    // GatedRules has one bit per step
     static final int MAX_STEPS = Long.SIZE;
 
     private final List<Step> steps;
@@ -39,11 +32,8 @@ public final class RulePlan {
         this.steps = steps;
     }
 
-    /**
-     * Compiles nothing: what other code throws while it compiles its own rules can then be told from a failure of this class.
-     *
-     * @return {@code null} if there is nothing to gain over vanilla
-     */
+    // Must not compile anything, or exceptions from other mods' rules would be mistaken for ours.
+    // null if there is nothing to gain over vanilla
     public static RulePlan of(MaterialRule rule, MaterialRuleContext context) {
         Node root = prune(rule, context);
         if (root == null || root instanceof Leaf) {
@@ -87,9 +77,7 @@ public final class RulePlan {
         return unwrapped;
     }
 
-    /**
-     * @return {@code null} if the rule never applies in this chunk
-     */
+    // null if the rule never applies in this chunk
     private static Node prune(MaterialRule wrapped, MaterialRuleContext context) {
         MaterialRule rule = unwrap(wrapped);
         if (rule instanceof ConditionRule condition) {
@@ -122,7 +110,6 @@ public final class RulePlan {
         return new Leaf(rule);
     }
 
-    /** What vanilla knows about a biome condition when it compiles it, but only uses to make the condition cheaper. */
     private static Outcome outcome(MaterialCondition wrapped, Set<Holder<Biome>> possibleBiomes) {
         MaterialCondition condition = unwrap(wrapped);
         if (condition instanceof NotCondition(MaterialCondition target)) {
@@ -147,7 +134,7 @@ public final class RulePlan {
                 addSteps(child, outer, conditions, steps);
             }
         } else if (node instanceof Guarded guarded && guarded.then instanceof Sequence sequence && sequence.hasNarrowerChild()) {
-            // One step per child is only worth it when the gate of one of them says more than the gate of the whole.
+            // only split when the gate of a child is narrower than the whole
             List<MaterialCondition> all = new ArrayList<>(conditions);
             all.add(guarded.condition);
             addSteps(sequence, outer.and(guarded.gate), all, steps);
@@ -160,7 +147,6 @@ public final class RulePlan {
         ALWAYS, NEVER, UNKNOWN
     }
 
-    /** @param conditions those around {@code node}, which must all be true */
     private record Step(RuleGate gate, List<MaterialCondition> conditions, Node node) {
     }
 
@@ -204,7 +190,7 @@ public final class RulePlan {
     private static final class Compiler {
 
         private final MaterialRuleContext context;
-        /** Vanilla compiles a condition every time a rule uses it, and then tests it as many times per block. */
+        // vanilla compiles and tests a condition again for each rule that uses it
         private final Map<MaterialCondition, ConditionEvaluator> conditions = new IdentityHashMap<>();
 
         Compiler(MaterialRuleContext context) {

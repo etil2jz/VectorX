@@ -52,7 +52,7 @@ public abstract class RangeChoiceFunctionSamplerMixin {
         try (ScopedDensityBuffer inputBuffer = context.acquireBuffer(volume)) {
             this.input.sampleVolume(context, inputBuffer, volume);
 
-            // Like vanilla, only evaluate the branch that is used when the whole volume is on the same side of the range.
+            // like vanilla, skip the branch that no value uses
             boolean singleBranch;
             try {
                 singleBranch = kernels.firstRangeChange(vectorx$values(inputBuffer), inputBuffer.size(), this.minInclusive, this.maxExclusive) == inputBuffer.size();

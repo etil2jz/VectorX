@@ -19,7 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Compares the blocks found with those that the loop of {@code GeodeFeature.place} does not skip. */
 class GeodeBlocksTest {
 
     private static final int WORLD_LIMIT = 29_999_000;
@@ -45,7 +44,7 @@ class GeodeBlocksTest {
             found += actual.size();
         }
         assertTrue(kept > 0);
-        // The margin must not let many more blocks through.
+        // the margin shouldn't let many more blocks through
         assertTrue(found - kept <= kept / 100, found + " blocks found for " + kept);
     }
 
@@ -55,13 +54,12 @@ class GeodeBlocksTest {
         for (int i = 0; i < 400; i++) {
             Noise noise = noise(random.nextLong());
             BlockPos origin = randomOrigin(random, 100_000);
-            // The corners come in any order, and the box is rarely a cube.
             BlockPos from = origin.offset(random.nextInt(41) - 20, random.nextInt(41) - 20, random.nextInt(41) - 20);
             BlockPos to = origin.offset(random.nextInt(41) - 20, random.nextInt(41) - 20, random.nextInt(41) - 20);
             List<Pair<BlockPos, Integer>> centers = new ArrayList<>();
             int centerCount = random.nextInt(21);
             for (int j = 0; j < centerCount; j++) {
-                // Without an offset, the sum of the center itself is infinite.
+                // without an offset, the sum of the center itself is infinite
                 centers.add(Pair.of(origin.offset(random.nextInt(21), random.nextInt(21), random.nextInt(21)), random.nextInt(11)));
             }
             double noiseMultiplier = random.nextInt(4) == 0 ? 0.0 : random.nextDouble();
@@ -78,7 +76,6 @@ class GeodeBlocksTest {
         BlockPos to = new BlockPos(-2, 1, 4);
         List<BlockPos> all = copy(BlockPos.betweenClosed(from, to));
 
-        // Every sum is above this limit.
         assertEquals(all, found(from, to, List.of(), noise(3), 0.0, -1.0));
         assertEquals(List.of(), found(from, to, List.of(), noise(3), 0.0, 1.0));
     }
@@ -88,19 +85,18 @@ class GeodeBlocksTest {
         BlockPos from = new BlockPos(0, 0, 0);
         assertNull(GeodeBlocks.find(from, new BlockPos(63, 63, 64), List.of(), noise(4), 0.05, 0.5));
         assertNotNull(GeodeBlocks.find(from, new BlockPos(63, 63, 63), List.of(), noise(4), 0.05, 0.5));
-        // The product would be 0 as an int, and the side of the second box negative.
+        // the product overflows to 0 as an int
         assertNull(GeodeBlocks.find(from, new BlockPos(65535, 65535, 65535), List.of(), noise(4), 0.05, 0.5));
         assertNull(GeodeBlocks.find(new BlockPos(Integer.MIN_VALUE, 0, 0), new BlockPos(Integer.MAX_VALUE, 0, 0), List.of(), noise(4), 0.05, 0.5));
     }
 
-    /** All the blocks of vanilla must be there, in the same order. It skips the others by itself. */
     private static void assertKeeps(List<BlockPos> expected, List<BlockPos> actual) {
         List<BlockPos> kept = new ArrayList<>(actual);
         kept.retainAll(new HashSet<>(expected));
         assertEquals(expected, kept);
     }
 
-    /** The loop of {@code GeodeFeature.place}, up to the choice of the layer. */
+    // The loop of GeodeFeature.place.
     private static List<BlockPos> vanilla(BlockPos from, BlockPos to, List<Pair<BlockPos, Integer>> centers, Noise noise, double noiseMultiplier, double outerCrust) {
         List<BlockPos> blocks = new ArrayList<>();
         for (BlockPos block : BlockPos.betweenClosed(from, to)) {

@@ -18,7 +18,7 @@ public final class BiomeSearchSelfTest {
         try {
             Random random = new Random(SEED);
             for (int childCount : CHILD_COUNTS) {
-                // From climates that are often at the same distance from several biomes, to the range of the game and past it.
+                // small ranges give many ties, 20000 is the game's
                 for (int range : new int[]{3, 20000, 60000}) {
                     compare(random, childCount, range, scalar, vector);
                 }
@@ -27,7 +27,7 @@ public final class BiomeSearchSelfTest {
         } catch (SelfTestFailure e) {
             return Result.fail(e.getMessage());
         } catch (Throwable t) {
-            // Errors included: a Vector API mismatch only shows up as a LinkageError on the first kernel call.
+            // Vector API mismatches only show up as a LinkageError on the first kernel call
             return Result.fail("unexpected exception: " + t);
         }
     }
@@ -48,7 +48,6 @@ public final class BiomeSearchSelfTest {
         }
     }
 
-    /** A root with {@code childCount} nodes of as many leaves, each node being the smallest box around its leaves. */
     private static BiomeTree randomTree(Random random, int childCount, int range) {
         int nodes = childCount + 1;
         int[] childCounts = new int[nodes];

@@ -2,31 +2,23 @@ package xyz.blanchot.vectorx.kernel;
 
 import java.util.Objects;
 
-/**
- * The search tree of a biome list, flattened so that a kernel compares a climate with all the children of a node at once.
- * Each node, leaf or not, is a box in a space of {@link #AXES} climate parameters. The distance to a box is the sum of
- * the squared distances along each axis, plus a constant that belongs to the box.
- *
- * <p>Distances are ints that cover the whole unsigned range, stored with an offset of {@code Integer.MIN_VALUE} so that
- * signed comparisons order them. To fit, the distance along an axis is capped at {@link #MAX_AXIS_DISTANCE}: the exact
- * value no longer matters past {@link #UNREACHABLE}, because kernels never pick such a leaf.
- */
+// Distances use the whole unsigned int range, offset by Integer.MIN_VALUE so that signed comparisons work.
 public final class BiomeTree {
 
-    /** Depth, weirdness, erosion, continentalness, humidity and temperature: the axes that rule out the most boxes first. */
+    // depth, weirdness, erosion, continentalness, humidity, temperature: most selective first
     public static final int AXES = 6;
-    /** The children of a node take a multiple of this many slots, so that whole vectors can be read. */
+    // nodes are padded to a multiple of this, to read whole vectors
     public static final int STRIDE = 16;
-    /** One bit of a {@code long} per child. */
+    // one bit of a long per child
     public static final int MAX_CHILDREN = 64;
-    /** The largest value for which {@code (AXES + 1) * MAX_AXIS_DISTANCE^2} is below 2^32. */
+    // largest value where (AXES + 1) * MAX_AXIS_DISTANCE^2 < 2^32
     public static final int MAX_AXIS_DISTANCE = 24770;
-    /** Distances from this one up are not exact. */
+    // distances are not exact from here
     public static final int UNREACHABLE = MAX_AXIS_DISTANCE * MAX_AXIS_DISTANCE + Integer.MIN_VALUE;
-    /** Bounds and coordinates stay within this, so that subtracting one from the other cannot overflow. */
+    // keeps the subtractions from overflowing
     public static final int MAX_COORDINATE = 1 << 29;
 
-    /** Per axis: the lower bounds, then the upper bounds. After all axes: the constants. */
+    // lower then upper bounds of each axis, then the constants
     private static final int ROWS = 2 * AXES + 1;
 
     private final int[] bounds;
@@ -37,13 +29,8 @@ public final class BiomeTree {
     private final int[] leafNodes;
     private final int[] leafSlots;
 
-    /**
-     * @param childCounts for each node that is not a leaf, its number of children; node 0 is the root
-     * @param children    the children of all nodes, one node after the other: the index of a node, or {@code ~leaf}. Leaves
-     *                    are numbered in the order in which a depth-first search finds them
-     * @param boxes       for each entry of {@code children}, the bounds of its box: {@code min, max} for each axis
-     * @param constants   for each entry of {@code children}, the constant part of its distance
-     */
+    // children: index of a node or ~leaf, with leaves numbered depth-first
+    // boxes: min, max for each axis
     public BiomeTree(int[] childCounts, int[] children, int[][] boxes, long[] constants) {
         int slots = 0;
         this.childCounts = childCounts.clone();
@@ -67,7 +54,7 @@ public final class BiomeTree {
             this.leafParents[node] = true;
             for (int i = 0; i < width; i++) {
                 if (i >= childCounts[node]) {
-                    // Padding: out of reach, whatever the climate.
+                    // padding
                     this.bounds[base + 2 * AXES * width + i] = UNREACHABLE;
                     continue;
                 }
@@ -89,12 +76,11 @@ public final class BiomeTree {
         }
     }
 
-    /** Converts a climate to the coordinates that kernels take. */
     public static int[] target(long temperature, long humidity, long continentalness, long erosion, long depth, long weirdness) {
         return new int[]{coordinate(depth), coordinate(weirdness), coordinate(erosion), coordinate(continentalness), coordinate(humidity), coordinate(temperature)};
     }
 
-    /** Capping a coordinate leaves it out of reach of every box. */
+    // Still out of reach of every box once clamped.
     private static int coordinate(long value) {
         return (int) Math.clamp(value, -2L * MAX_COORDINATE + 1, 2L * MAX_COORDINATE - 1);
     }
@@ -103,10 +89,6 @@ public final class BiomeTree {
         return (childCount + STRIDE - 1) / STRIDE * STRIDE;
     }
 
-    /**
-     * For the child {@code i} of a node, its bounds along {@code axis} are at {@code bounds(node) + 2 * axis * width(node) + i}
-     * and {@code bounds(node) + (2 * axis + 1) * width(node) + i}, and its constant at {@code bounds(node) + 2 * AXES * width(node) + i}.
-     */
     public int[] bounds() {
         return bounds;
     }
@@ -119,17 +101,15 @@ public final class BiomeTree {
         return childCounts[node];
     }
 
-    /** The number of children, plus the padding. */
     public int width(int node) {
         return paddedWidth(childCounts[node]);
     }
 
-    /** @return a node, or {@code ~leaf} */
+    // index of a node, or ~leaf
     public int child(int node, int i) {
         return children[firstSlots[node] + i];
     }
 
-    /** @return true if all children of this node are leaves */
     public boolean isLeafParent(int node) {
         return leafParents[node];
     }
@@ -149,7 +129,7 @@ public final class BiomeTree {
         return distance;
     }
 
-    /** Vanilla also counts a distance of 1 to a climate that is exactly on the upper bound. */
+    // The + 1 is from vanilla: the upper bound itself is at a distance of 1.
     public static int axisDistanceSqr(int min, int max, int coordinate) {
         int distance = Math.min(Math.max(Math.max(coordinate - max + 1, min - coordinate), 0), MAX_AXIS_DISTANCE);
         return distance * distance;

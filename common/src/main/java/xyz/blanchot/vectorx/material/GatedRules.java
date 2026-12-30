@@ -5,29 +5,22 @@ import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.material.MaterialRuleContext;
 import net.minecraft.world.level.levelgen.material.rule.RuleEvaluator;
 
-/**
- * Tries the steps of a {@link RulePlan} in order, but only those whose gate lets the block through. Deep underground, that is
- * often the last one only.
- *
- * <p>Like the vanilla evaluators, it belongs to one chunk and one thread, and the context must be on the block to evaluate.
- */
 final class GatedRules implements RuleEvaluator {
 
     private final MaterialRuleContext context;
     private final RuleEvaluator[] steps;
-    /** What rules out the blocks of an ore vein step, {@code null} for the other steps. */
+    // null for the steps that are not ore veins
     private final OreVeinBlocks[] oreVeins;
 
-    /** For each y from {@link #minY}, one bit per step whose gate includes it. */
+    // one bit per step, indexed by y - minY
     private final long[] stepsByY;
-    /** Same without the steps of the ore veins that are nowhere in the chunk, for the columns of the chunk. */
+    // same, without the ore veins that are nowhere in the chunk
     private final long[] stepsByYInChunk;
     private final int minY;
     private final long allSteps;
     private final long surfaceSteps;
     private final long floorSteps;
     private final long ceilingSteps;
-    /** The widest limits among {@link #floorSteps} and {@link #ceilingSteps}, {@code null} if there are none. */
     private final RuleGate.DepthLimit floorLimit;
     private final RuleGate.DepthLimit ceilingLimit;
 
@@ -139,7 +132,6 @@ final class GatedRules implements RuleEvaluator {
 
     private void moveTo(int blockX, int blockZ) {
         columnSteps = isInChunk(blockX, blockZ) ? stepsByYInChunk : stepsByY;
-        // Without such steps, the limits have no effect: there is no need to compute them.
         if (surfaceSteps != 0) {
             minSurfaceLevel = context.getMinSurfaceLevel();
         }

@@ -2,19 +2,11 @@ package xyz.blanchot.vectorx.kernel;
 
 import java.util.function.DoubleUnaryOperator;
 
-/**
- * The sample coordinates of one octave, split into lattice cell and position in the cell. Each axis is computed once,
- * whereas vanilla computes the y axis again for every column.
- *
- * @param gradientY position used by the gradients, which {@code SmearedPerlinNoise} rounds down to a step
- * @param fadeY     interpolation factor, always derived from the exact position
- */
+// gradientY is rounded down to a step by SmearedPerlinNoise, fadeY never is.
 public record PerlinGrid(int[] cellX, float[] relativeX, int[] cellY, float[] gradientY, float[] fadeY, int[] cellZ, float[] relativeZ) {
 
-    /**
-     * @param smearY {@code SmearedPerlinNoise.fudgeYScale}, or 0 for plain Perlin noise
-     * @param wrap   {@code GradientNoise.wrap}, not copied here because mods can change it
-     */
+    // smearY: SmearedPerlinNoise.fudgeYScale, or 0 for plain Perlin noise
+    // wrap: GradientNoise.wrap, passed in because mods can change it
     public static PerlinGrid create(Axis x, Axis y, Axis z, double smearY, DoubleUnaryOperator wrap) {
         int[] cellX = new int[x.size];
         float[] relativeX = new float[x.size];
@@ -76,10 +68,6 @@ public record PerlinGrid(int[] cellX, float[] relativeX, int[] cellY, float[] gr
         return cellX.length * cellY.length * cellZ.length;
     }
 
-    /**
-     * @param min  first block coordinate
-     * @param step blocks between two samples
-     */
     public record Axis(int size, int min, int step, double scale, double offset) {
 
         private double scaled(int index) {

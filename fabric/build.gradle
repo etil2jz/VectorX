@@ -4,7 +4,7 @@ plugins {
 
 repositories {
     maven {
-        // ModMenu, a transitive dependency of Fzzy Config.
+        // for ModMenu, which Fzzy Config depends on
         name = "Terraformers"
         url = "https://maven.terraformersmc.com/"
         content { includeGroup "com.terraformersmc" }

@@ -26,10 +26,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Time per search in the real vanilla tree, built from as many biome entries as the overworld has. The entries and the
- * climates are random, so the times are not those of the game, where a search starts much closer to its result.
- */
+// The climates are random. In game, a search starts much closer to its result.
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.NANOSECONDS)
 @State(Scope.Thread)
@@ -104,7 +101,6 @@ public class BiomeSearchBenchmark {
         return new Climate.Parameter(min, min + 500 + random.nextInt(4000));
     }
 
-    /** Most biomes of the overworld are on the surface, or just below it. */
     private static Climate.Parameter depth(Random random) {
         int depth = random.nextInt(2) * 10000;
         return new Climate.Parameter(depth, depth);

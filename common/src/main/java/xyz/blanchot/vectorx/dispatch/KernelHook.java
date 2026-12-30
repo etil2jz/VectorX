@@ -4,10 +4,6 @@ import xyz.blanchot.vectorx.diag.VectorXLog;
 
 import java.util.Objects;
 
-/**
- * What a Mixin consults before replacing vanilla code. Inactive until the mod is initialized, when the kernel is
- * configured {@code off}, and for the rest of the session once the kernel has thrown.
- */
 public final class KernelHook<K> {
 
     private final String configKey;
@@ -19,9 +15,7 @@ public final class KernelHook<K> {
         this.log = Objects.requireNonNull(log, "log");
     }
 
-    /**
-     * @return the kernels to use, or {@code null} if the vanilla code must run
-     */
+    // null = run the vanilla code
     public K active() {
         return active;
     }
@@ -30,9 +24,7 @@ public final class KernelHook<K> {
         active = backend;
     }
 
-    /**
-     * Reports a kernel failure. Logged once, even when several worldgen threads fail at the same time.
-     */
+    // Several worldgen threads can fail at once, only the first one logs.
     public void disable(Throwable cause) {
         synchronized (this) {
             if (active == null) {

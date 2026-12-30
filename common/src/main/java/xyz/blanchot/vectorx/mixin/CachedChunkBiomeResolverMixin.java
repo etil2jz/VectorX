@@ -41,7 +41,7 @@ public abstract class CachedChunkBiomeResolverMixin {
         throw new AssertionError("replaced by Mixin");
     }
 
-    /** The blocks to fill all belong to the same cell, at most 4 blocks wide, so they share the same 8 corners. */
+    // The blocks to fill are always in a single cell.
     @Inject(method = "fillWithQuery", at = @At("HEAD"), cancellable = true)
     private void vectorx$fillWithQuery(
             PalettedContainer<Holder<Biome>> newBiomes, int offsetX, int offsetY, int offsetZ, int fromX, int fromY, int fromZ, int toX, int toZ, int toY, CallbackInfo ci
@@ -50,11 +50,11 @@ public abstract class CachedChunkBiomeResolverMixin {
         if (kernels == null) {
             return;
         }
-        // Cells start 2 blocks before the noise sample they are named after.
+        // cells start 2 blocks before their noise sample
         int cellX = (offsetX + fromX - 2 >> 2) - this.minQuartX;
         int cellY = (offsetY + fromY - 2 >> 2) - this.minQuartY;
         int cellZ = (offsetZ + fromZ - 2 >> 2) - this.minQuartZ;
-        // Not kept in a field: nothing in this class prevents several threads from filling sections with it.
+        // not a field, several threads could fill sections at once
         long[] closestCorners = new long[BiomeZoomKernels.OUTPUT_LENGTH];
         int[] corners = new int[BiomeZoomKernels.CORNERS];
         try {
@@ -66,12 +66,11 @@ public abstract class CachedChunkBiomeResolverMixin {
             }
             kernels.closestCorners(offsets, closestCorners);
         } catch (Throwable t) {
-            // Nothing has been written yet: the vanilla code fills the cell from the start.
             VectorX.BIOME_ZOOM.disable(t);
             return;
         }
 
-        // Same order as vanilla, since a biome gets its palette index the first time it is written.
+        // vanilla's order, it decides the palette indices
         for (int x = fromX; x <= toX; x++) {
             for (int z = fromZ; z <= toZ; z++) {
                 for (int y = fromY; y <= toY; y++) {

@@ -11,18 +11,12 @@ import java.util.BitSet;
 import java.util.Iterator;
 import java.util.List;
 
-/**
- * The blocks of a box that can be part of a geode, about 6% of them. Vanilla computes the noise of every block on its own;
- * here it is computed for the whole box at once, which the {@code perlinNoise} kernel speeds up.
- * <p>
- * This only rules blocks out: vanilla still computes the exact sum of those that remain.
- */
 public final class GeodeBlocks implements Iterable<BlockPos> {
 
-    /** Far above the 35,937 blocks of vanilla's geodes. Data packs can ask for boxes too large for an array. */
+    // vanilla geodes need 35,937 blocks, data packs can ask for a lot more
     private static final int MAX_BLOCKS = 1 << 18;
 
-    /** Keeps the blocks so close to the limit that adding in another order could change the result. */
+    // summing in a different order than vanilla can change the result near the limit
     private static final double MARGIN = 1.0E-4;
 
     private final int minX;
@@ -30,7 +24,7 @@ public final class GeodeBlocks implements Iterable<BlockPos> {
     private final int minZ;
     private final int sizeX;
     private final int sizeY;
-    /** One bit per block, x first, then y, then z, like {@link BlockPos#betweenClosed(BlockPos, BlockPos)}. */
+    // same order as BlockPos.betweenClosed
     private final BitSet blocks;
 
     private GeodeBlocks(DensityVolume volume, BitSet blocks) {
@@ -42,12 +36,11 @@ public final class GeodeBlocks implements Iterable<BlockPos> {
         this.blocks = blocks;
     }
 
-    /** @see GeodeScan#find */
     public static GeodeBlocks find(BlockPos from, BlockPos to, List<Pair<BlockPos, Integer>> centers, Noise noise, double noiseMultiplier, double outerCrust) {
         long sizeX = Math.abs((long) to.getX() - from.getX()) + 1;
         long sizeY = Math.abs((long) to.getY() - from.getY()) + 1;
         long sizeZ = Math.abs((long) to.getZ() - from.getZ()) + 1;
-        // Each side first, so that the product cannot overflow.
+        // check each side first so the product can't overflow
         if (sizeX > MAX_BLOCKS || sizeY > MAX_BLOCKS || sizeZ > MAX_BLOCKS || sizeX * sizeY * sizeZ > MAX_BLOCKS) {
             return null;
         }
@@ -74,7 +67,7 @@ public final class GeodeBlocks implements Iterable<BlockPos> {
 
         BitSet blocks = new BitSet(volume.size());
         double[] sums = new double[sizeY];
-        // Vanilla adds the noise once per center.
+        // vanilla adds the noise once per center
         double noiseFactor = noiseMultiplier * centerCount;
         int index = 0;
         for (int x = 0; x < sizeX; x++) {
@@ -88,7 +81,7 @@ public final class GeodeBlocks implements Iterable<BlockPos> {
                     addInverseDistances(sums, squaredY[i], squaredXz + centers.get(i).getSecond());
                 }
                 for (int y = 0; y < sizeY; y++) {
-                    // The exact opposite of what vanilla skips, NaN included.
+                    // not >=, NaN has to be kept like in vanilla
                     if (!(sums[y] < minSum)) {
                         blocks.set((z * sizeY + y) * sizeX + x);
                     }
@@ -98,7 +91,7 @@ public final class GeodeBlocks implements Iterable<BlockPos> {
         return blocks;
     }
 
-    /** Simple enough for C2 to vectorize by itself. */
+    // C2 vectorizes this loop
     private static void addInverseDistances(double[] sums, double[] squaredY, double squaredXz) {
         for (int y = 0; y < sums.length; y++) {
             sums[y] += 1.0 / Math.sqrt(squaredY[y] + squaredXz);
@@ -109,7 +102,7 @@ public final class GeodeBlocks implements Iterable<BlockPos> {
         return value * value;
     }
 
-    /** Returns the same mutable position each time, as vanilla does. */
+    // Reuses the same mutable position, like vanilla.
     @Override
     public Iterator<BlockPos> iterator() {
         return new AbstractIterator<>() {

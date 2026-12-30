@@ -10,14 +10,7 @@ import net.minecraft.world.level.levelgen.material.condition.VerticalGradientCon
 import net.minecraft.world.level.levelgen.material.condition.YCondition;
 import net.minecraft.world.level.levelgen.placement.CaveSurface;
 
-/**
- * Where a material rule may choose a block: outside, it never does. Inside, only the rule itself can tell, so a gate may be
- * too wide but never too narrow.
- *
- * @param aboveSurface whether the rule needs the block to be above the preliminary surface
- * @param floor        how far below a floor the rule may apply, or {@code null} if any depth will do
- * @param ceiling      how far above a ceiling the rule may apply, or {@code null} if any height will do
- */
+// A rule never applies outside its gate. The gate can be too wide, but never too narrow.
 record RuleGate(int minY, int maxY, boolean aboveSurface, DepthLimit floor, DepthLimit ceiling) {
 
     static final RuleGate OPEN = new RuleGate(Integer.MIN_VALUE, Integer.MAX_VALUE, false, null, null);
@@ -53,24 +46,22 @@ record RuleGate(int minY, int maxY, boolean aboveSurface, DepthLimit floor, Dept
         return new RuleGate(minY, maxY, false, null, null);
     }
 
-    /** For a rule behind both gates. Keeping either limit is enough. */
+    // Keeping either limit is enough.
     RuleGate and(RuleGate other) {
         return new RuleGate(
                 Math.max(minY, other.minY), Math.min(maxY, other.maxY), aboveSurface || other.aboveSurface,
                 floor == null ? other.floor : floor, ceiling == null ? other.ceiling : ceiling);
     }
 
-    /** For two rules, each behind its own gate. */
     RuleGate or(RuleGate other) {
         return new RuleGate(
                 Math.min(minY, other.minY), Math.max(maxY, other.maxY), aboveSurface && other.aboveSurface,
                 DepthLimit.max(floor, other.floor), DepthLimit.max(ceiling, other.ceiling));
     }
 
-    /** The highest stone depth accepted by one or several {@link StoneDepthCondition}. */
     record DepthLimit(int offset, boolean addSurfaceDepth, int secondaryDepthRange) {
 
-        /** Far more than the height of a world, and far from the overflows that vanilla would have. */
+        // far from the overflows that vanilla would have
         private static final int MAX_TERM = 1 << 20;
 
         static boolean canRepresent(StoneDepthCondition condition) {
@@ -85,7 +76,6 @@ record RuleGate(int minY, int maxY, boolean aboveSurface, DepthLimit floor, Dept
                     Math.max(a.offset, b.offset), a.addSurfaceDepth || b.addSurfaceDepth, Math.max(a.secondaryDepthRange, b.secondaryDepthRange));
         }
 
-        /** In the current column. Terms that may come from different conditions only count when they raise the limit. */
         int inColumn(MaterialRuleContext context) {
             int limit = 1 + offset;
             if (addSurfaceDepth) {

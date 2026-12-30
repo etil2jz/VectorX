@@ -23,10 +23,7 @@ public abstract class GeodeFeatureMixin {
     @Final
     private double noiseMultiplier;
 
-    /**
-     * @param centers    {@code points}, the first list of the method
-     * @param outerCrust the fifth {@code double} of the method
-     */
+    // centers is the method's points, outerCrust its fifth double
     @WrapOperation(
             method = "place",
             at = @At(

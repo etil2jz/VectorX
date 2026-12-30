@@ -9,26 +9,22 @@ import xyz.blanchot.vectorx.kernel.PerlinNoiseKernels;
 import xyz.blanchot.vectorx.mixin.DensityBufferAccessor;
 import xyz.blanchot.vectorx.mixin.GradientNoiseAccessor;
 
-/** What the {@code addToVolume} hooks of {@code PerlinNoise} and {@code SmearedPerlinNoise} have in common. */
 public final class PerlinNoiseVolume {
 
-    /** Below this height, setting up the grid costs about as much as it saves. */
+    // below this, setting up the grid costs about as much as it saves
     private static final int MIN_HEIGHT = 4;
 
     private PerlinNoiseVolume() {
     }
 
-    /**
-     * @param smearY {@code SmearedPerlinNoise.fudgeYScale}, or 0 for plain Perlin noise
-     * @return whether the noise was added; if not, the buffer is untouched and the vanilla code must run
-     */
+    // false = the buffer is untouched and vanilla must run
     public static boolean tryAdd(GradientNoise noise, DensityBuffer buffer, DensityVolume volume, double xzScale, double yScale, double smearY, float amplitude) {
         PerlinNoiseKernels kernels = VectorX.PERLIN_NOISE.active();
         if (kernels == null || volume.sizeY() < MIN_HEIGHT) {
             return false;
         }
         try {
-            // Inside the try: the cast fails if the accessor could not be applied, as no Mixin is required.
+            // in the try: the cast fails if the accessor mixin didn't apply
             GradientNoiseAccessor accessor = (GradientNoiseAccessor) noise;
             PerlinGrid grid = PerlinGrid.create(
                     new PerlinGrid.Axis(volume.sizeX(), volume.minBlockX(), volume.stepBlockX(), xzScale, accessor.vectorx$offsetX()),

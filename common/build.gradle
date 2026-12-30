@@ -9,17 +9,15 @@ repositories {
     }
 }
 
-// Plain Minecraft without any loader API, so that nothing here can depend on Fabric or NeoForge.
 neoForge {
     neoFormVersion = project.neo_form_version
     addModdingDependenciesTo(sourceSets.test)
 }
 
 dependencies {
-    // Only the loader-independent config API is used here, so either build would do.
+    // either loader's build would do
     compileOnly "me.fzzyhmstrs:fzzy_config:${fzzy_config_version}+neoforge"
 
-    // Both are provided by the loaders at runtime.
     compileOnly "net.fabricmc:sponge-mixin:${mixin_version}"
     compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
 
@@ -33,7 +31,6 @@ tasks.named("test", Test) {
     jvmArgs "--add-modules=jdk.incubator.vector"
 }
 
-// --- JMH benchmark source set (manually wired) ---
 sourceSets {
     jmh {
         compileClasspath += sourceSets.main.output
@@ -41,7 +38,6 @@ sourceSets {
     }
 }
 
-// PerlinNoiseBenchmark measures the real vanilla classes.
 neoForge {
     addModdingDependenciesTo(sourceSets.jmh)
 }

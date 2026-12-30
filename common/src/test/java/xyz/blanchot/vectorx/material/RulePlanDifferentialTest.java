@@ -57,7 +57,6 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Compares the plans with the rules as Minecraft compiles them, on the same blocks. */
 class RulePlanDifferentialTest {
 
     private static BlockState[] blocks;
@@ -82,7 +81,7 @@ class RulePlanDifferentialTest {
         MaterialRule rule = world.settings.materialRule().value();
         Random random = new Random(dimension.hashCode());
         for (int chunk = 0; chunk < 60; chunk++) {
-            // Few biomes leave the most to prune. Vanilla does not always know them.
+            // vanilla doesn't always know the biomes
             Set<Holder<Biome>> possibleBiomes = chunk % 10 == 0 ? null : randomBiomes(random, 1 + random.nextInt(6));
             compare(world, rule, possibleBiomes, random, 1500);
         }
@@ -121,7 +120,7 @@ class RulePlanDifferentialTest {
         compare(world, sequenceOf(RulePlan.MAX_STEPS), null, new Random(1), 2000);
     }
 
-    /** The hook only guards the plan: what a mod throws while it compiles its rules must not be mistaken for a failure of VectorX. */
+    // What a mod's rule throws must not be mistaken for a failure of VectorX.
     @Test
     void onlyCompilesRulesAfterTheAnalysis() {
         World world = new World(NoiseGeneratorSettings.OVERWORLD);
@@ -132,12 +131,12 @@ class RulePlanDifferentialTest {
         assertThrows(IllegalStateException.class, () -> plan.compile(context));
     }
 
-    /** Without Mixin, plans do not know the densities of ore veins: this gives them some. */
+    // No Mixin here, so the ore vein densities are set by hand.
     @Test
     void onlySkipsOreVeinsWhereTheyHaveNoBlock() {
         World world = new World(NoiseGeneratorSettings.OVERWORLD);
         MaterialRuleContext context = world.context(null, biomes.getFirst());
-        // Lower than the world, so that some blocks of the chunk have no known density.
+        // lower than the world, so some blocks have no known density
         DensityVolume volume = new DensityVolume(16, 100, 16, 0, world.minY, 0);
         Random random = new Random(3);
         for (int positiveTenths = 0; positiveTenths <= 2; positiveTenths++) {
@@ -172,7 +171,7 @@ class RulePlanDifferentialTest {
         return densities;
     }
 
-    /** The game computes the densities outside the volume on demand: positive here, so that a step skipped by mistake shows. */
+    // Positive outside the volume, so that a step skipped by mistake shows.
     private static boolean isPositive(float[] densities, DensityVolume volume, int blockX, int blockY, int blockZ) {
         int index = volume.indexOfBlock(blockX, blockY, blockZ);
         return index == DensityVolume.NO_BLOCK || densities[index] > 0.0F;
@@ -182,9 +181,7 @@ class RulePlanDifferentialTest {
         return new SequenceRule(IntStream.range(0, steps).mapToObj(i -> new BlockRuleBelow(-60 + i).rule()).toList());
     }
 
-    /**
-     * @return whether there was a plan to compare
-     */
+    // false if there was no plan to compare
     private static boolean compare(World world, MaterialRule rule, Set<Holder<Biome>> possibleBiomes, Random random, int count) {
         Holder<Biome>[] biome = newHolderArray();
         MaterialRuleContext expectedContext = world.context(possibleBiomes, biome);
@@ -201,7 +198,7 @@ class RulePlanDifferentialTest {
         int blockZ = 0;
         for (int i = 0; i < count; i++) {
             if (i % 25 == 0) {
-                // Also outside the chunk, where nothing is known in advance.
+                // also outside the chunk
                 blockX = random.nextInt(18) - 1;
                 blockZ = random.nextInt(18) - 1;
                 int gradientX = random.nextInt(13) - 6;
@@ -256,7 +253,7 @@ class RulePlanDifferentialTest {
         return random.nextInt(4) == 0 ? new MaterialCondition.HolderHolder(Holder.direct(condition)) : condition;
     }
 
-    /** Vanilla overflows with the largest ones, which data packs are free to use. */
+    // Vanilla overflows with the largest ones.
     private static int randomOffset(Random random) {
         return switch (random.nextInt(12)) {
             case 0 -> Integer.MAX_VALUE;
@@ -309,7 +306,7 @@ class RulePlanDifferentialTest {
         }
     }
 
-    /** Fails to compile without a block. */
+    // Fails to compile without a block.
     private record ModdedRule(BlockState block) implements MaterialRule {
 
         @Override

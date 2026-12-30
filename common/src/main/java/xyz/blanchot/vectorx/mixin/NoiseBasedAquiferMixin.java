@@ -17,10 +17,8 @@ import xyz.blanchot.vectorx.VectorX;
 import xyz.blanchot.vectorx.aquifer.AquiferSlab;
 import xyz.blanchot.vectorx.kernel.AquiferKernels;
 
-/**
- * The priority is just above the default one because of C2ME, which overwrites {@code computeSubstance}: at the same
- * priority, Mixin rejects the injection with a stack trace, instead of ignoring it since its target is gone.
- */
+// C2ME overwrites computeSubstance: at the default priority, Mixin would log a stack trace
+// instead of skipping the injection.
 @Mixin(value = Aquifer.NoiseBasedAquifer.class, priority = 1001)
 public abstract class NoiseBasedAquiferMixin {
 
@@ -82,7 +80,7 @@ public abstract class NoiseBasedAquiferMixin {
         throw new AssertionError("replaced by Mixin");
     }
 
-    /** Right before the search for the closest centers: the vanilla code has already dealt with the blocks that need none. */
+    // Right before the search for the closest centers.
     @Inject(
             method = "computeSubstance",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/Aquifer$NoiseBasedAquifer;gridX(I)I", ordinal = 0),
@@ -102,17 +100,14 @@ public abstract class NoiseBasedAquiferMixin {
                 return;
             }
         } catch (Throwable t) {
-            // Nothing to undo: the vanilla code computes the same block from the start.
             VectorX.AQUIFER.disable(t);
             return;
         }
-        // Outside the try: this runs code from Minecraft and other mods, whose exceptions are not VectorX's to handle.
+        // outside the try: exceptions from other mods are not ours to handle
         cir.setReturnValue(this.vectorx$substance(slab, blockX, blockY, blockZ, density));
     }
 
-    /**
-     * @return false if a center has not been placed yet: the vanilla code then does it, along with the current block
-     */
+    // false if a center has not been placed yet, which is left to vanilla
     @Unique
     private boolean vectorx$load(AquiferSlab slab, AquiferKernels kernels, int blockX, int blockY, int blockZ) {
         int anchorX = gridX(blockX - 5);
@@ -136,7 +131,7 @@ public abstract class NoiseBasedAquiferMixin {
         return true;
     }
 
-    /** What the vanilla code does once it knows the closest centers. */
+    // What vanilla does once it has the closest centers.
     @Unique
     private BlockState vectorx$substance(AquiferSlab slab, int blockX, int blockY, int blockZ, double density) {
         int nearest1 = slab.nearest(0, blockY);

@@ -29,7 +29,7 @@ public final class DensitySelectSelfTest {
         } catch (SelfTestFailure e) {
             return Result.fail(e.getMessage());
         } catch (Throwable t) {
-            // Errors included: a Vector API mismatch only shows up as a LinkageError on the first kernel call.
+            // Vector API mismatches only show up as a LinkageError on the first kernel call
             return Result.fail("unexpected exception: " + t);
         }
     }
@@ -112,7 +112,6 @@ public final class DensitySelectSelfTest {
     private static void checkFirstRangeChange(float min, float max, DensitySelectKernels scalar, DensitySelectKernels vector) {
         for (int size : SIZES) {
             for (float base : new float[]{min, max, Float.NaN}) {
-                // One value on the other side at every position, the last round leaving them all on the same side.
                 for (int change = 0; change <= size; change++) {
                     float[] input = new float[size + 5];
                     Arrays.fill(input, base);

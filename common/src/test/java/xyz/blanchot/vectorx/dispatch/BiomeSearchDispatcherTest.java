@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class BiomeSearchDispatcherTest {
 
-    /** With 128-bit vectors, the scalar backend is used instead. */
+    // Scalar is the default with 128-bit vectors.
     @Test
     void resolvesToVectorByDefaultWhenItIsWorthwhile() {
         BiomeSearchDispatcher dispatcher = new BiomeSearchDispatcher(VectorXConfig.defaults(), VectorXLog.noop());

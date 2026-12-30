@@ -50,11 +50,6 @@ public final class VectorX {
     private VectorX() {
     }
 
-    /**
-     * Called once by the entry point of each loader.
-     *
-     * @param loadedModIds only queried when diagnostics are enabled
-     */
     public static void init(Supplier<List<String>> loadedModIds) {
         VectorXFzzyConfig fzzyConfig = ConfigApiJava.registerAndLoadConfig(VectorXFzzyConfig::new, RegisterType.CLIENT);
         VectorXConfig config = fzzyConfig.toSnapshot();

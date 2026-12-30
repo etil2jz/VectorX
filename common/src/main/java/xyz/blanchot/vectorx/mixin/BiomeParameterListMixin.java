@@ -11,7 +11,7 @@ import xyz.blanchot.vectorx.biome.BiomeTreeIndex;
 @Mixin(Climate.ParameterList.class)
 public abstract class BiomeParameterListMixin {
 
-    /** Only takes note of the metric, for {@link BiomeTreeMixin} to recognize it. */
+    // Only records the metric for BiomeTreeMixin.
     @WrapOperation(
             method = "findValueIndex(Lnet/minecraft/world/level/biome/Climate$TargetPoint;)Ljava/lang/Object;",
             at = @At(

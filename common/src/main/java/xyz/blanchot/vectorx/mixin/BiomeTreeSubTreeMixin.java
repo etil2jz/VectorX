@@ -12,7 +12,7 @@ import java.util.List;
 @Mixin(targets = "net.minecraft.world.level.biome.Climate$RTree$SubTree")
 public abstract class BiomeTreeSubTreeMixin implements BiomeTreeNode {
 
-    /** The {@code children} field, whose type is not accessible from here. */
+    // the children field, whose type isn't accessible here
     @Unique
     private Object[] vectorx$children;
 

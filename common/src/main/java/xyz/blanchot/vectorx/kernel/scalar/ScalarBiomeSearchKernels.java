@@ -24,7 +24,6 @@ public final class ScalarBiomeSearchKernels implements BiomeSearchKernels, SelfD
         for (int i = 0; i < count; i++) {
             int minDistance = BiomeSearchKernels.distance(best);
             int distance = bounds[base + 2 * BiomeTree.AXES * width + i];
-            // Most boxes are ruled out by their first axes.
             for (int axis = 0; axis < BiomeTree.AXES && distance < minDistance; axis++) {
                 int row = base + 2 * axis * width + i;
                 distance += BiomeTree.axisDistanceSqr(bounds[row], bounds[row + width], target[axis]);

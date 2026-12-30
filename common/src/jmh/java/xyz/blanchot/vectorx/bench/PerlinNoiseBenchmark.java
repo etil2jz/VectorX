@@ -25,10 +25,7 @@ import xyz.blanchot.vectorx.kernel.simd.SimdPerlinNoiseKernels;
 import java.lang.reflect.Field;
 import java.util.concurrent.TimeUnit;
 
-/**
- * One octave over the volumes that generating a chunk samples most: 5x49x5 in the overworld, 5x17x5 in the nether. Here
- * vanilla is Minecraft's own class, and the kernels include the setup of the grid.
- */
+// The most common volumes: 5x49x5 in the overworld, 5x17x5 in the nether.
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.MICROSECONDS)
 @State(Scope.Thread)
@@ -40,7 +37,7 @@ public class PerlinNoiseBenchmark {
     @Param({"1", "4", "5", "17", "49"})
     public int sizeY;
 
-    /** Cells between two samples along y. */
+    // cells between two samples along y
     @Param({"0.05", "0.3", "5.3"})
     public double cellsPerSample;
 
@@ -84,7 +81,7 @@ public class PerlinNoiseBenchmark {
                 smearY, Wrap::apply);
     }
 
-    /** Gives access to the protected {@code GradientNoise.wrap}. */
+    // GradientNoise.wrap is protected
     private abstract static class Wrap extends GradientNoise {
 
         private Wrap() {

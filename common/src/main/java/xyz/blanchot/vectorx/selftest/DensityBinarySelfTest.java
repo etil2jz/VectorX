@@ -27,7 +27,7 @@ public final class DensityBinarySelfTest {
         } catch (SelfTestFailure e) {
             return Result.fail(e.getMessage());
         } catch (Throwable t) {
-            // Errors included: a Vector API mismatch only shows up as a LinkageError on the first kernel call.
+            // Vector API mismatches only show up as a LinkageError on the first kernel call
             return Result.fail("unexpected exception: " + t);
         }
     }

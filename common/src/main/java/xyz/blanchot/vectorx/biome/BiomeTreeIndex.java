@@ -8,16 +8,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/** A vanilla biome tree along with its flattened version. Immutable, so threads can share it without synchronization. */
 public final class BiomeTreeIndex {
 
-    /**
-     * The metric that vanilla always searches with, once it has been seen. The hook leaves searches with any other one to
-     * vanilla.
-     */
+    // Set by the first vanilla search. Searches with any other metric are left to vanilla.
     public static Object vanillaMetric;
 
-    /** Null if the tree is too small to gain anything, or has an unexpected shape: vanilla then handles all searches. */
+    // null if the tree is too small or has an unexpected shape
     private final BiomeTree tree;
     private final BiomeTreeLeaf[] leaves;
 
@@ -37,10 +33,7 @@ public final class BiomeTreeIndex {
         return tree != null;
     }
 
-    /**
-     * @param previous the previous result, or null
-     * @return null if vanilla must do this search
-     */
+    // null = vanilla must do this search
     public BiomeTreeLeaf closestLeaf(BiomeSearchKernels kernels, Object previous, Climate.TargetPoint target) {
         int candidate = BiomeSearchKernels.NOT_FOUND;
         if (previous != null) {
@@ -61,7 +54,7 @@ public final class BiomeTreeIndex {
 
     private static final class Flattener {
 
-        /** Where {@link BiomeTree} expects each of the axes of {@code Climate.ParameterPoint}, except the offset. */
+        // BiomeTree axis of each Climate.ParameterPoint axis, except the offset
         private static final int[] AXES = {5, 4, 3, 2, 0, 1};
         private static final int OFFSET = 6;
 
@@ -70,12 +63,11 @@ public final class BiomeTreeIndex {
         private final List<int[][]> boxes = new ArrayList<>();
         private final List<long[]> constants = new ArrayList<>();
 
-        /** @return false if the tree must be left to vanilla */
         boolean flatten(Object root) {
             return root instanceof BiomeTreeNode node
                     && node.vectorx$children() != null
                     && addNode(node.vectorx$children())
-                    // A single node: the few biomes of the nether are found as fast without a kernel.
+                    // not worth it for the nether's few biomes
                     && children.size() > 1;
         }
 
@@ -93,7 +85,7 @@ public final class BiomeTreeIndex {
                 if (!(nodes[i] instanceof BiomeTreeNode node) || !addBox(node.vectorx$parameterSpace(), nodeBoxes[i])) {
                     return false;
                 }
-                // The climate of a position always has an offset of 0.
+                // positions always have an offset of 0
                 long offsetDistance = Math.min(distanceToZero(node.vectorx$parameterSpace()[OFFSET]), BiomeTree.MAX_AXIS_DISTANCE);
                 nodeConstants[i] = offsetDistance * offsetDistance;
 

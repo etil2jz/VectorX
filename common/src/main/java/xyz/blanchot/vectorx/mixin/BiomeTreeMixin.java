@@ -18,12 +18,12 @@ import xyz.blanchot.vectorx.kernel.BiomeSearchKernels;
 @Mixin(targets = "net.minecraft.world.level.biome.Climate$RTree")
 public abstract class BiomeTreeMixin {
 
-    /** Vanilla starts from the previous result, which decides between leaves at the same distance: both share it. */
+    // shared with vanilla, because it decides ties
     @Shadow
     @Final
     private ThreadLocal<Object> lastResult;
 
-    /** The {@code root} field, whose type is not accessible from here. */
+    // the root field, whose type isn't accessible here
     @Unique
     private Object vectorx$root;
 
@@ -59,7 +59,6 @@ public abstract class BiomeTreeMixin {
                 this.lastResult.set(closest);
             }
         } catch (Throwable t) {
-            // The previous result has not changed: the vanilla code finds the same biome as if it had always run.
             VectorX.BIOME_SEARCH.disable(t);
             return;
         }

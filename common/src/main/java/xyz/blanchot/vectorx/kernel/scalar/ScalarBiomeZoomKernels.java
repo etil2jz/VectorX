@@ -17,7 +17,6 @@ public final class ScalarBiomeZoomKernels implements BiomeZoomKernels, SelfDescr
         Objects.checkFromIndexSize(0, OFFSETS_LENGTH, offsets.length);
         Objects.checkFromIndexSize(0, OUTPUT_LENGTH, output.length);
 
-        // The squared distance along an axis only depends on one coordinate: 96 of them make up the 512 distances.
         double[] squares = new double[SIZE * OFFSETS_LENGTH];
         for (int corner = 0; corner < CORNERS; corner++) {
             for (int i = 0; i < SIZE; i++) {
@@ -43,7 +42,7 @@ public final class ScalarBiomeZoomKernels implements BiomeZoomKernels, SelfDescr
         int closest = 0;
         double minDistanceSqr = Double.POSITIVE_INFINITY;
         for (int corner = 0; corner < CORNERS; corner++) {
-            // The order of the additions matters: it decides how the sum is rounded.
+            // keep vanilla's order, it affects rounding
             double distanceSqr = squares[x + corner] + squares[y + corner] + squares[z + corner];
             closest = distanceSqr < minDistanceSqr ? corner : closest;
             minDistanceSqr = Math.min(minDistanceSqr, distanceSqr);

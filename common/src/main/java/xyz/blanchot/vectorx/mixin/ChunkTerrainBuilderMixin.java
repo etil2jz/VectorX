@@ -32,7 +32,7 @@ public abstract class ChunkTerrainBuilderMixin {
                 VectorX.MATERIAL_RULES.disable(t);
             }
         }
-        // Outside the try: this runs code from Minecraft and other mods, whose exceptions are not VectorX's to handle.
+        // outside the try: exceptions from other mods are not ours to handle
         return plan == null ? original.call(rule, context) : plan.compile(context);
     }
 }

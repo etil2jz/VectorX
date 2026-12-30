@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class BiomeZoomDispatcherTest {
 
-    /** With 128-bit vectors, the scalar backend is the fastest one. */
+    // Scalar is the default with 128-bit vectors.
     @Test
     void resolvesToVectorByDefaultWhenItIsWorthwhile() {
         BiomeZoomDispatcher dispatcher = new BiomeZoomDispatcher(VectorXConfig.defaults(), VectorXLog.noop());

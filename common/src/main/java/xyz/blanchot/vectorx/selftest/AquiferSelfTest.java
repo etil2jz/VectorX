@@ -16,7 +16,7 @@ public final class AquiferSelfTest {
         try {
             Random random = new Random(SEED);
             for (int round = 0; round < ROUNDS; round++) {
-                // From many equal distances, whose order matters, to the largest distances of a Minecraft world.
+                // small spreads give many ties
                 int spread = 2 << round % 12;
                 compare(random, spread, scalar, vector);
             }
@@ -24,7 +24,7 @@ public final class AquiferSelfTest {
         } catch (SelfTestFailure e) {
             return Result.fail(e.getMessage());
         } catch (Throwable t) {
-            // Errors included: a Vector API mismatch only shows up as a LinkageError on the first kernel call.
+            // Vector API mismatches only show up as a LinkageError on the first kernel call
             return Result.fail("unexpected exception: " + t);
         }
     }

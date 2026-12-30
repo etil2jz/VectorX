@@ -16,14 +16,14 @@ public final class BiomeZoomSelfTest {
         try {
             Random random = new Random(SEED);
             for (int round = 0; round < ROUNDS; round++) {
-                // From no offset at all, where many corners are at the same distance, to the 1024 offsets of the game.
+                // few steps give many ties, the game has 1024
                 compare(random, 1 << round % 11, scalar, vector);
             }
             return Result.ok();
         } catch (SelfTestFailure e) {
             return Result.fail(e.getMessage());
         } catch (Throwable t) {
-            // Errors included: a Vector API mismatch only shows up as a LinkageError on the first kernel call.
+            // Vector API mismatches only show up as a LinkageError on the first kernel call
             return Result.fail("unexpected exception: " + t);
         }
     }

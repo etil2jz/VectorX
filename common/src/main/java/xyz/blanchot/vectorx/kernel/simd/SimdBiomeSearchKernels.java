@@ -7,12 +7,11 @@ import xyz.blanchot.vectorx.kernel.BiomeSearchKernels;
 import xyz.blanchot.vectorx.kernel.BiomeTree;
 import xyz.blanchot.vectorx.kernel.SelfDescribing;
 
-/** Handles one child of a node per lane. */
 public final class SimdBiomeSearchKernels implements BiomeSearchKernels, SelfDescribing {
 
     public static final SimdBiomeSearchKernels INSTANCE = new SimdBiomeSearchKernels();
 
-    /** At most 512 bits: nodes are padded for vectors of up to {@link BiomeTree#STRIDE} lanes. */
+    // at most 512 bits, nodes are only padded to STRIDE lanes
     private static final VectorSpecies<Integer> SPECIES =
             IntVector.SPECIES_PREFERRED.length() <= BiomeTree.STRIDE ? IntVector.SPECIES_PREFERRED : IntVector.SPECIES_512;
 
@@ -24,7 +23,7 @@ public final class SimdBiomeSearchKernels implements BiomeSearchKernels, SelfDes
         return BiomeSearchKernels.leaf(search(tree, 0, target, BiomeSearchKernels.start(tree, target, candidate)));
     }
 
-    /** Vectors stay in the methods it calls: here, the recursion would keep the JVM from compiling them well. */
+    // No vectors in here: the JVM compiles them badly in a recursive method.
     private static long search(BiomeTree tree, int node, int[] target, long best) {
         if (tree.isLeafParent(node)) {
             return closestChild(tree, node, target, best);
@@ -60,7 +59,7 @@ public final class SimdBiomeSearchKernels implements BiomeSearchKernels, SelfDes
         return best;
     }
 
-    /** @return one bit per child: whether it is closer than {@code minDistance} */
+    // one bit per child
     private static long closerChildren(BiomeTree tree, int node, int[] target, int minDistance) {
         int width = tree.width(node);
         int base = tree.bounds(node);
@@ -84,7 +83,7 @@ public final class SimdBiomeSearchKernels implements BiomeSearchKernels, SelfDes
         return distances;
     }
 
-    /** With 4 lanes, in the tree of the overworld, it is no faster than the scalar backend with AVX, and 4 times slower with SSE alone. */
+    // With 4 lanes: no faster than scalar with AVX, 4 times slower with SSE.
     @Override
     public boolean isWorthwhile() {
         return SPECIES.length() >= 8;

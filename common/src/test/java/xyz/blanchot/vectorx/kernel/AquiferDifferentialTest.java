@@ -17,12 +17,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Compares both backends with a transliteration of the search in {@code NoiseBasedAquifer.computeSubstance}. */
 class AquiferDifferentialTest {
 
     private static final AquiferKernels[] BACKENDS = {ScalarAquiferKernels.INSTANCE, SimdAquiferKernels.INSTANCE};
 
-    /** The smaller the spread, the more centers at the same distance, whose order comes from the vanilla comparisons. */
+    // Small spreads give many ties.
     @ParameterizedTest
     @ValueSource(ints = {1, 2, 3, 5, 10, 24, 200, 4095})
     void matchesVanilla(int spread) {
@@ -127,7 +126,8 @@ class AquiferDifferentialTest {
         }
     }
 
-    /** @return the 4 smallest distances, then the 4 centers they belong to */
+    // Same search as NoiseBasedAquifer.computeSubstance.
+    // Returns the 4 smallest distances, then their centers.
     private static int[] vanillaSearch(int[] distancesSqr) {
         int distanceSqr1 = Integer.MAX_VALUE;
         int distanceSqr2 = Integer.MAX_VALUE;

@@ -20,10 +20,7 @@ import xyz.blanchot.vectorx.kernel.simd.SimdAquiferKernels;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Time per slab of 12 blocks. {@code vanilla} is a transliteration of the search of the game, for the 7 blocks per slab
- * that generating the overworld asks for on average, while the kernels always handle all 12.
- */
+// vanilla only does 7 blocks per slab, the average in the overworld. The kernels always do all 12.
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.NANOSECONDS)
 @State(Scope.Thread)

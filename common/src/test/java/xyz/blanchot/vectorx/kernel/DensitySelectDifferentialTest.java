@@ -166,7 +166,7 @@ class DensitySelectDifferentialTest {
     void firstRangeChangeFindsTheFirstValueOnTheOtherSide() {
         for (int size : new int[]{1, 2, 7, 8, 15, 16, 17, 33, 64, 97}) {
             for (float[] sides : new float[][]{{0.5F, 0.8F}, {0.8F, 0.5F}, {Float.NaN, 0.2F}, {0.2F, Float.NaN}}) {
-                // The value past the end must be ignored.
+                // the value past the end must be ignored
                 for (int change = 1; change <= size; change++) {
                     float[] input = new float[size + 1];
                     Arrays.fill(input, sides[0]);

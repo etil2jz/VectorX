@@ -24,7 +24,7 @@ public final class ScalarAquiferKernels implements AquiferKernels, SelfDescribin
             int nearest2 = Integer.MAX_VALUE;
             int nearest3 = Integer.MAX_VALUE;
             int nearest4 = Integer.MAX_VALUE;
-            // Insertion without a branch: which center is closest is close to random, so the CPU would mispredict it.
+            // branchless insertion, the order is too random for branch prediction
             for (int center = 0; center < CENTERS; center++) {
                 int dy = centerY[center] - blockY;
                 int key = AquiferKernels.key(horizontalSqr[center] + dy * dy, center);

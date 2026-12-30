@@ -12,28 +12,22 @@ import xyz.blanchot.vectorx.kernel.scalar.ScalarPerlinNoiseKernels;
 
 import java.util.Objects;
 
-/**
- * Vectorizes the noise along y. There are only 16 gradients, so the 8 corners of a cell fit in one int, 4 bits each:
- * <pre>
- * bits   0-3  4-7  8-11 12-15 16-19 20-23 24-27 28-31
- * x y z  000  100  001  101   010   110   011   111
- * </pre>
- * Each lane holds the corners of its own sample and looks their gradients up in vectors, so neighbouring samples do not
- * have to be in the same cell.
- * <p>
- * The vector code is written out in {@code plane8} and {@code plane16} instead of using a helper per corner: C2 does not
- * inline a helper of that size once it has been compiled on its own, and then allocates every vector it exchanges.
- */
+// There are only 16 gradients, so the 8 corners of a cell are packed in one int:
+//
+// bits   0-3  4-7  8-11 12-15 16-19 20-23 24-27 28-31
+// x y z  000  100  001  101   010   110   011   111
+//
+// plane8 and plane16 repeat the code of each corner: C2 doesn't inline a helper of that size, and allocates its vectors.
 public final class SimdPerlinNoiseKernels implements PerlinNoiseKernels, SelfDescribing {
 
     public static final SimdPerlinNoiseKernels INSTANCE = new SimdPerlinNoiseKernels();
 
     private static final VectorSpecies<Float> FLOATS = FloatVector.SPECIES_PREFERRED;
     private static final VectorSpecies<Integer> INTS = VectorSpecies.of(int.class, FLOATS.vectorShape());
-    // The gradient lookups are only written for these widths.
+    // the gradient lookups only exist for these widths
     private static final boolean SUPPORTED_WIDTH = FLOATS.length() == 8 || FLOATS.length() == 16;
 
-    // Float bits, because the lookup index has to be an IntVector.
+    // float bits, because the lookup index has to be an IntVector
     private static final int[] GRADIENT_X = bits(ScalarPerlinNoiseKernels.gradientX());
     private static final int[] GRADIENT_Y = bits(ScalarPerlinNoiseKernels.gradientY());
     private static final int[] GRADIENT_Z = bits(ScalarPerlinNoiseKernels.gradientZ());
@@ -61,7 +55,6 @@ public final class SimdPerlinNoiseKernels implements PerlinNoiseKernels, SelfDes
         int size = grid.size();
         Objects.checkFromIndexSize(0, size, values.length);
 
-        // The distinct cells crossed by a column, and the one each sample is in.
         int[] cellY = grid.cellY();
         int[] cells = new int[sizeY];
         int[] cellOfSample = new int[sizeY];
@@ -88,7 +81,7 @@ public final class SimdPerlinNoiseKernels implements PerlinNoiseKernels, SelfDes
             hashXy(perms, grid.cellX()[x], cells, cellCount, xyHashes);
             for (int z = 0; z < grid.sizeZ(); z++) {
                 float relativeZ = grid.relativeZ()[z];
-                // Low frequency octaves often stay in the same cell from one column to the next.
+                // low frequency octaves often stay in the same cell
                 if (z == 0 || grid.cellZ()[z] != grid.cellZ()[z - 1]) {
                     hashCorners(gradientPairs, xyHashes, grid.cellZ()[z], cornersPerCell);
                     if (!oneSamplePerCell) {
@@ -109,7 +102,7 @@ public final class SimdPerlinNoiseKernels implements PerlinNoiseKernels, SelfDes
         }
     }
 
-    /** The gradients at z and z + 1 for each hash, 8 bits apart as in the corners. */
+    // The gradients at z and z + 1 for each hash, 8 bits apart.
     private static short[] gradientPairs(byte[] perms) {
         short[] pairs = new short[256];
         for (int i = 0; i < 256; i++) {
@@ -139,11 +132,7 @@ public final class SimdPerlinNoiseKernels implements PerlinNoiseKernels, SelfDes
         }
     }
 
-    /**
-     * Interpolates the 4 corners of one z side along x, then y.
-     *
-     * @param shift 0 for the corners at z, 8 for those at z + 1
-     */
+    // shift: 0 for the corners at z, 8 for z + 1
     private static void plane(int[] corners, int shift, float relativeX, float relativeZ, PerlinGrid grid, float[] output) {
         float[] gradientY = grid.gradientY();
         float[] fadeY = grid.fadeY();
@@ -165,7 +154,7 @@ public final class SimdPerlinNoiseKernels implements PerlinNoiseKernels, SelfDes
         }
     }
 
-    /** All 16 gradients fit in one vector. */
+    // All 16 gradients fit in one vector.
     private static void plane16(int[] cornersPerSample, int shift, float relativeX, float relativeZ, float[] gradientY, float[] fadeY, float[] output, int bound) {
         IntVector tableX = IntVector.fromArray(INTS, GRADIENT_X, 0);
         IntVector tableY = IntVector.fromArray(INTS, GRADIENT_Y, 0);
@@ -198,7 +187,7 @@ public final class SimdPerlinNoiseKernels implements PerlinNoiseKernels, SelfDes
         }
     }
 
-    /** The gradients take two vectors, the high bit of the index selects which. */
+    // The gradients take two vectors, the high bit of the index picks one.
     private static void plane8(int[] cornersPerSample, int shift, float relativeX, float relativeZ, float[] gradientY, float[] fadeY, float[] output, int bound) {
         IntVector lowX = IntVector.fromArray(INTS, GRADIENT_X, 0);
         IntVector highX = IntVector.fromArray(INTS, GRADIENT_X, 8);
@@ -238,7 +227,7 @@ public final class SimdPerlinNoiseKernels implements PerlinNoiseKernels, SelfDes
         }
     }
 
-    /** Simple enough for C2 to vectorize by itself, remainder included. */
+    // C2 vectorizes this loop.
     private static void blend(float[] near, float[] far, float fadeZ, float amplitude, float[] noise, int offset) {
         for (int i = 0; i < near.length; i++) {
             noise[offset + i] = amplitude * (near[i] + fadeZ * (far[i] - near[i]));

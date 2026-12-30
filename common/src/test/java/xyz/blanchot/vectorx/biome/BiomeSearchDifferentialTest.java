@@ -22,17 +22,13 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Compares both backends with the real {@code Climate.ParameterList}, whose tree is read by reflection: tests run without Mixin. */
+// Tests run without Mixin, so the vanilla tree is read by reflection.
 class BiomeSearchDifferentialTest {
 
     private static final BiomeSearchKernels[] BACKENDS = {ScalarBiomeSearchKernels.INSTANCE, SimdBiomeSearchKernels.INSTANCE};
-    /** From this distance to the closest biome, kernels leave the search to vanilla. */
     private static final long MAX_DISTANCE = (long) BiomeTree.MAX_AXIS_DISTANCE * BiomeTree.MAX_AXIS_DISTANCE;
 
-    /**
-     * A small range gives many biomes at the same distance, where the previous result matters. 20000 is the range of the game,
-     * and past it some climates are too far from all biomes for the kernels.
-     */
+    // Small ranges give many ties, 20000 is the game's, and some climates are out of reach past it.
     @ParameterizedTest
     @CsvSource({"20,3", "20,20000", "40,2", "300,1", "300,5", "300,20000", "300,60000", "3000,20", "3000,20000"})
     void matchesVanilla(int biomes, int range) throws ReflectiveOperationException {
@@ -45,7 +41,6 @@ class BiomeSearchDifferentialTest {
             int found = 0;
             Climate.TargetPoint target = randomTarget(random, range);
             for (int search = 0; search < 5000; search++) {
-                // Most searches are close to the previous one, as in the game.
                 target = random.nextInt(8) == 0 ? randomTarget(random, range) : move(random, target, Math.max(1, range / 50));
                 Integer expected = list.findValue(target);
                 BiomeTreeLeaf closest = index.closestLeaf(kernels, previous, target);
@@ -78,7 +73,7 @@ class BiomeSearchDifferentialTest {
         }
     }
 
-    /** A node with leaves next to other nodes: vanilla does not build any today. */
+    // Vanilla doesn't build such a node today.
     @Test
     void handlesNodesWithLeavesAndNodes() {
         int[][] boxes = new int[5][2 * BiomeTree.AXES];
@@ -87,7 +82,7 @@ class BiomeSearchDifferentialTest {
             boxes[i][0] = boxes[i][1] = positions[i];
         }
         boxes[1][1] = 200;
-        // Root: leaf 0 at 100, a node with leaves 1 and 2 at 0 and 200, leaf 3 at 300.
+        // root: leaf 0 at 100, a node with leaves 1 and 2 at 0 and 200, leaf 3 at 300
         BiomeTree tree = new BiomeTree(new int[]{3, 2}, new int[]{~0, 1, ~3, ~1, ~2}, boxes, new long[5]);
         for (BiomeSearchKernels kernels : BACKENDS) {
             for (int candidate = BiomeSearchKernels.NOT_FOUND; candidate < 4; candidate++) {
@@ -103,14 +98,14 @@ class BiomeSearchDifferentialTest {
     void rejectsTreesItCannotRepresent() throws ReflectiveOperationException {
         Climate.Parameter zero = new Climate.Parameter(0, 0);
         assertTrue(BiomeTreeIndex.of(wrap(root(listWith(zero)))).isUsable());
-        // Too small to gain anything: the root is a leaf, or only has leaves.
+        // too small
         assertFalse(BiomeTreeIndex.of(wrap(root(new Climate.ParameterList<>(List.of(Pair.of(point(zero), 0)))))).isUsable());
         assertFalse(BiomeTreeIndex.of(wrap(root(randomList(new Random(1), 19, 100)))).isUsable());
         assertFalse(BiomeTreeIndex.of(wrap(root(listWith(new Climate.Parameter(0, 1L << 40))))).isUsable());
         assertFalse(BiomeTreeIndex.of(wrap(root(listWith(new Climate.Parameter(1, 0))))).isUsable());
         assertFalse(BiomeTreeIndex.of(wrap(root(randomList(new Random(1), 100, 100).rebuildWithChildrenPerNode(BiomeTree.MAX_CHILDREN + 1)))).isUsable());
         assertFalse(BiomeTreeIndex.of(null).isUsable());
-        // What the hook sees if its other Mixins did not apply.
+        // as if the other mixins didn't apply
         assertFalse(BiomeTreeIndex.of(root(listWith(zero))).isUsable());
     }
 
@@ -171,7 +166,6 @@ class BiomeSearchDifferentialTest {
         return new Climate.ParameterList<>(list.values());
     }
 
-    /** Large enough to be flattened, unless {@code parameter} prevents it. */
     private static Climate.ParameterList<Integer> listWith(Climate.Parameter parameter) {
         List<Pair<Climate.ParameterPoint, Integer>> values = new ArrayList<>(randomList(new Random(1), 100, 100).values());
         values.add(Pair.of(point(parameter), values.size()));
@@ -202,7 +196,7 @@ class BiomeSearchDifferentialTest {
         }
     }
 
-    /** What the Mixins do in the game. */
+    // What the mixins do in game.
     private static BiomeTreeNode wrap(Object node) throws ReflectiveOperationException {
         Climate.Parameter[] parameterSpace = (Climate.Parameter[]) get(node, "parameterSpace");
         if (node.getClass().getSimpleName().equals("Leaf")) {

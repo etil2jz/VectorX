@@ -1,5 +1,5 @@
 plugins {
-    // Declared here so that both loader plugins share a single classloader; each subproject applies its own.
+    // declared here so that both loader plugins share a classloader
     id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
     id 'net.neoforged.moddev' version "${moddev_version}" apply false
 }
@@ -19,7 +19,6 @@ subprojects {
         maven {
             name = "FzzyMaven"
             url = "https://maven.fzzyhmstrs.me/"
-            // Declared before the repositories of the loader plugins, so it would otherwise be asked for everything.
             content { includeGroup "me.fzzyhmstrs" }
         }
     }
@@ -27,7 +26,7 @@ subprojects {
     java {
         withSourcesJar()
 
-        // "options.release" cannot be used here: it hides the incubator modules.
+        // options.release would hide the incubator modules
         sourceCompatibility = JavaVersion.VERSION_25
         targetCompatibility = JavaVersion.VERSION_25
     }
@@ -43,7 +42,6 @@ subprojects {
     }
 }
 
-// The loader projects compile the common sources themselves, so that each jar is self-contained.
 configure([project(":fabric"), project(":neoforge")]) {
     apply plugin: 'maven-publish'
 
